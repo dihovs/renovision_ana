@@ -171,7 +171,7 @@ const en: Record<string, unknown> & {
     emergencyAvailability: "Answered 24/7",
   },
   hero: {
-    eyebrow: "Renovations & Water Damage Restoration",
+    eyebrow: "Water Damage Restoration & Renovation in Laval & Montreal",
     // Ogilvy headline: action verbs first, then the differentiator. The SEO
     // keywords (water damage, Laval, Montreal) now live in the subheadline
     // and are still on the page in the first viewport.
@@ -358,7 +358,7 @@ const en: Record<string, unknown> & {
     subtitle:
       "What you get when you work with Renovision AnA — no fine print, no asterisks.",
     reviews: { label: "5.0 Star Google Rating", stat: "100+", desc: "Projects completed with a perfect five-star rating from every client." },
-    insurerNetwork: { label: "Réseau approuvé par les assureurs", desc: "Approved contractor network for major Québec insurers. Claims-ready documentation from day one." },
+    insurerNetwork: { label: "Insurer-approved network", desc: "Approved contractor network for major Québec insurers. Claims-ready documentation from day one." },
     warranty: { label: "1-Year Workmanship Warranty", desc: "We stand behind every job with a written one-year warranty on workmanship." },
     local: { label: "Proudly Local", desc: "Based in Laval, serving the greater Montreal area. We know the codes, the adjusters, and the contractors." },
   },
@@ -513,7 +513,7 @@ const fr: typeof en = {
     emergencyAvailability: "Réponse 24/7",
   },
   hero: {
-    eyebrow: "Rénovations et restauration de dégâts d'eau",
+    eyebrow: "Restauration après dégât d'eau et rénovation à Laval et Montréal",
     headlineStart: "Appelez. On arrive. On documente.",
     headlineAccent: "Votre assureur reçoit un dossier complet, pas une facture.",
     attitudeLine: "On n'est pas les plus gros. On est les mieux notés. Et on répond au téléphone.",

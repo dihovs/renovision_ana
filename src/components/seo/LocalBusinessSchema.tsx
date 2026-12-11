@@ -66,6 +66,9 @@ const AREAS_SERVED = [
   borough("Pont-Viau", LAVAL),
   borough("Vimont", LAVAL),
   borough("Fabreville", LAVAL),
+  borough("Sainte-Dorothée", LAVAL),
+  borough("Saint-Vincent-de-Paul", LAVAL),
+  borough("Auteuil", LAVAL),
   // Montréal boroughs
   borough("Ahuntsic-Cartierville", MONTREAL),
   borough("Saint-Laurent", MONTREAL),
@@ -158,7 +161,7 @@ export default async function LocalBusinessSchema() {
     ],
     logo: `${SITE_URL}/renovision-logo.png`,
     image: `${SITE_URL}/renovision-logo.png`,
-    sameAs: [SOCIAL_LINKS.facebook, SOCIAL_LINKS.instagram],
+    sameAs: [SOCIAL_LINKS.facebook, SOCIAL_LINKS.instagram, SOCIAL_LINKS.linkedin],
     areaServed: AREAS_SERVED,
     priceRange: "$$",
     aggregateRating: {

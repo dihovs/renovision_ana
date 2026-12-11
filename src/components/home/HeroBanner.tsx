@@ -93,20 +93,25 @@ export default function HeroBanner({
 
       <div className="relative mx-auto grid w-full max-w-7xl gap-6 px-4 pb-10 pt-2 sm:gap-8 sm:px-6 sm:pb-14 lg:grid-cols-[1.35fr_0.65fr] lg:items-end lg:gap-14 lg:pb-20 lg:pt-4 lg:px-8">
         <div>
-          <p className="mb-3 font-label text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-green-soft sm:mb-4 sm:text-xs">
-            {t.hero.eyebrow}
-          </p>
+          {/* The H1 opens with the keyword line (service + place) so the page's
+              main heading says what the business does and where; the slogan
+              follows inside the same heading and keeps its visual weight. The
+              attitude line used to sit inside the H1 as a <p>, which is invalid
+              HTML and diluted the heading, so it now follows it. */}
           <h1 className="font-heading leading-[1.08] text-white">
+            <span className="mb-3 block font-label text-[11px] font-semibold uppercase leading-normal tracking-[0.22em] text-brand-green-soft sm:mb-4 sm:text-xs">
+              {t.hero.eyebrow}
+            </span>
             <span className="text-[1.75rem] font-medium sm:text-3xl lg:text-[3.5rem]">
               {t.hero.headlineStart}{" "}
             </span>
             <em className="block text-[1.5rem] font-extrabold italic text-brand-green-soft sm:text-2xl lg:text-[2.5rem]">
               {t.hero.headlineAccent}
             </em>
-            <p className="mt-4 text-sm font-semibold leading-relaxed text-white/80 sm:text-base lg:text-lg">
-              {t.hero.attitudeLine}
-            </p>
           </h1>
+          <p className="mt-4 font-heading text-sm font-semibold leading-relaxed text-white/80 sm:text-base lg:text-lg">
+            {t.hero.attitudeLine}
+          </p>
         </div>
 
         {/* Supporting column: sits under the headline on narrow screens, moves

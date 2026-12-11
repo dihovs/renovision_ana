@@ -54,6 +54,9 @@ export type ServiceLocalContext = {
   alsoSee?: { label: string; href: string };
 };
 
+/** Appended to each service's eyebrow inside the H1: every service is offered in both cities. */
+const SERVICE_PLACE = { fr: "à Laval et Montréal", en: "in Laval & Montreal" } as const;
+
 export type ServiceDetailCopy = {
   eyebrow: string;
   title: string;
@@ -109,11 +112,15 @@ export default function ServiceDetailContent({
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-green-light text-brand-green">
             <Icon className="h-7 w-7" />
           </div>
-          <p className="mt-4 text-xs font-bold uppercase tracking-widest text-brand-green-dark">
-            {copy.eyebrow}
-          </p>
-          <h1 className="mt-3 font-heading text-4xl font-extrabold text-brand-blue sm:text-5xl">
-            {copy.title}
+          {/* The service name and the place open the H1, so the heading Google
+              reads is "Pose de planchers à Laval et Montréal" rather than the
+              tagline alone. It keeps the small label styling it had as an
+              eyebrow; the tagline stays the large line underneath. */}
+          <h1 className="mt-4 font-heading font-extrabold text-brand-blue">
+            <span className="block font-body text-xs font-bold uppercase tracking-widest text-brand-green-dark">
+              {copy.eyebrow} {SERVICE_PLACE[locale]}
+            </span>
+            <span className="mt-3 block text-4xl sm:text-5xl">{copy.title}</span>
           </h1>
           <p className="mt-5 text-lg leading-relaxed text-charcoal/75">{copy.intro}</p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
