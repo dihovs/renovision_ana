@@ -37,7 +37,10 @@ export default function ServiceAreaContent({
     locale === "fr"
       ? {
           eyebrow: "Secteur desservi",
-          contextHeading: `À propos de ${copy.name}`,
+          // French elides "de" before a vowel: "À propos d'Auteuil", not "de Auteuil".
+          contextHeading: /^[AEIOUYÀÂÉÈÊÎÏÔÛ]/i.test(copy.name)
+            ? `À propos d'${copy.name}`
+            : `À propos de ${copy.name}`,
           servicesHeading: `Nos services à ${copy.name}`,
           servicesIntro:
             "Les services que nous réalisons le plus souvent dans ce secteur, selon le type de bâtiment qu'on y trouve.",
