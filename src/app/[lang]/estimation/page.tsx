@@ -3,9 +3,9 @@ import { HOME_LABEL, breadcrumbJsonLd, localizedMetadata } from "@/lib/seo";
 import { estimatorFaqEn, estimatorFaqFr } from "@/lib/estimatorFaq";
 import { toLocale } from "@/i18n/routing";
 
-// This page has never had English metadata — it was added French-only — so the
-// English title and description here are the page's own English H1 and intro,
-// verbatim. Worth a purpose-written English meta description from the owner.
+// French keeps the question-style title that matches « combien coûte
+// rénovation Laval » searches. The English title names the cities, because the
+// English H1 alone ("Free Online Renovation Estimate…") is too generic to rank.
 export const generateMetadata = localizedMetadata({
   path: "/estimation",
   fr: {
@@ -14,9 +14,9 @@ export const generateMetadata = localizedMetadata({
       "Estimation gratuite et détaillée pour cuisine, salle de bain, sous-sol, planchers ou dégât d'eau à Laval et Montréal — un prix par poste, en quelques minutes.",
   },
   en: {
-    title: "What Will Your Renovation Cost? Free Estimate in Minutes",
+    title: "Free Renovation Cost Estimate in Laval & Montreal",
     description:
-      "Price your renovation line by line — materials, labour, travel — from the price list our crews work from. A detailed range in minutes, no forms, no waiting.",
+      "Price your Laval or Montreal renovation line by line, from the price list our crews work from. A detailed range in minutes: free, no forms, no email.",
   },
 });
 
