@@ -7,12 +7,12 @@ export const generateMetadata = localizedMetadata({
   fr: {
     title: "Solution fiable pour gestionnaires immobiliers — Restauration après dégât d'eau et rénovation à Laval et Montréal",
     description:
-      "Restauration après dégât d'eau pour gestionnaires immobiliers : extraction, séchage, reconstruction. Un seul appel, un seul coordonnateur, documentation prête pour l'assureur. Ligne répondue 24/7 à Laval et Montréal.",
+      "Restauration après dégât d'eau pour gestionnaires immobiliers : extraction, séchage, reconstruction. Un seul appel, un seul coordonnateur, documentation prête pour l'assureur, à Laval et Montréal.",
   },
   en: {
     title: "Reliable Partner for Property Managers — Water Damage & Renovation in Laval & Montreal",
     description:
-      "Water damage restoration for property managers: extraction, drying, reconstruction. One call, one coordinator, insurer-ready documentation. Line answered 24/7 in Laval and Montreal.",
+      "Water damage restoration for property managers: extraction, drying, reconstruction. One call, one coordinator, insurer-ready documentation, in Laval and Montreal.",
   },
 });
 
@@ -47,7 +47,7 @@ export default async function GestionnairesPage({
                 name: "How fast can you respond to a water damage emergency?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Our line is answered 24/7. One call gets a project manager on site same day. We respond to water damage emergencies across Laval and Montreal with extraction, drying, and reconstruction crews.",
+                  text: "Our line is answered weekdays, 9 AM to 5 PM. One call gets a project manager on site same day. We respond to water damage emergencies across Laval and Montreal with extraction, drying, and reconstruction crews.",
                 },
               },
               {
@@ -90,7 +90,7 @@ export default async function GestionnairesPage({
                 name: "Quel est votre délai d'intervention pour une urgence dégât d'eau ?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Notre ligne est répondue 24/7. Un appel suffit pour qu'un chargé de projet se rende sur place le jour même. Nous intervenons pour les urgences dégât d'eau à Laval et Montréal : extraction, séchage et reconstruction.",
+                  text: "Notre ligne est répondue en semaine, de 9 h à 17 h. Un appel suffit pour qu'un chargé de projet se rende sur place le jour même. Nous intervenons pour les urgences dégât d'eau à Laval et Montréal : extraction, séchage et reconstruction.",
                 },
               },
               {

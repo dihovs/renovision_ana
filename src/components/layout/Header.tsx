@@ -26,12 +26,10 @@ const FULL_BLEED_HERO_PATHS = ["/"];
  * The emergency strip was turned off 2026-08-03 because after-hours calls went
  * to voicemail and this site only publishes claims that are true.
  *
- * Turned back on 2026-08-30: Ana now answers the line at any hour, so the claim
- * has something real behind it. Note the wording it renders — "Answered 24/7" /
- * « Réponse 24/7 ». That is a promise about the *phone being answered*, not
- * about a crew arriving overnight. Keep it that way unless overnight dispatch
- * genuinely exists; the whole reason this strip sat dark for four weeks was
- * that the softer "7 jours sur 7" still overstated things.
+ * Turned back on 2026-08-30 with "Answered 24/7". Changed 2026-12-18: the
+ * owner confirmed the line is answered weekdays 9:00–17:00 only, so the strip
+ * now shows those hours (header.emergencyAvailability). Do not bring back a
+ * 24/7 or "7 jours sur 7" claim unless the line is really staffed at all hours.
  */
 const EMERGENCY_STRIP_ENABLED = true;
 

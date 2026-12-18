@@ -39,7 +39,7 @@ const copy: Record<"en" | "fr", ServiceDetailCopy> = {
     eyebrow: "Mould Remediation",
     title: "Mould Comes Back If You Don't Fix the Water",
     intro:
-      "You lifted a baseboard, moved a box in the basement, or you have been smelling something since the water damage was “dried” last winter. The real question isn't how to remove what you can see — it's where the water that grew it is coming from. Our line is answered 24/7.",
+      "You lifted a baseboard, moved a box in the basement, or you have been smelling something since the water damage was “dried” last winter. The real question isn't how to remove what you can see — it's where the water that grew it is coming from. Our line is answered weekdays, 9 AM to 5 PM.",
     processTitle: "How It Works",
     processIntro: "Four steps, and the order is the point.",
     processSteps: [
@@ -98,7 +98,7 @@ const copy: Record<"en" | "fr", ServiceDetailCopy> = {
     eyebrow: "Décontamination de moisissure",
     title: "La moisissure revient si on ne règle pas l'eau",
     intro:
-      "Vous avez soulevé une plinthe, déplacé une boîte au sous-sol, ou vous sentez quelque chose depuis que le dégât d'eau a été « séché » l'hiver dernier. La vraie question n'est pas comment enlever ce que vous voyez — c'est d'où vient l'eau qui l'a fait pousser. Notre ligne est répondue 24/7.",
+      "Vous avez soulevé une plinthe, déplacé une boîte au sous-sol, ou vous sentez quelque chose depuis que le dégât d'eau a été « séché » l'hiver dernier. La vraie question n'est pas comment enlever ce que vous voyez — c'est d'où vient l'eau qui l'a fait pousser. Notre ligne est répondue en semaine, de 9 h à 17 h.",
     processTitle: "Comment ça se passe",
     processIntro: "Quatre étapes, et l'ordre est ce qui compte.",
     processSteps: [

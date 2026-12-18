@@ -39,7 +39,7 @@ const copy: Record<"en" | "fr", ServiceDetailCopy> = {
     eyebrow: "Ceiling Water Damage",
     title: "What to Do, Who Pays, and How We Put the Ceiling Back",
     intro:
-      "A brown stain that wasn't there yesterday. Maybe a bulge, maybe a drip. The question isn't whether it's serious — it's where the water is coming from, and whose problem that is. Our line is answered 24/7.",
+      "A brown stain that wasn't there yesterday. Maybe a bulge, maybe a drip. The question isn't whether it's serious — it's where the water is coming from, and whose problem that is. Our line is answered weekdays, 9 AM to 5 PM.",
     processTitle: "The First Six Hours",
     processIntro: "What you do before anyone arrives decides a good part of the bill.",
     processSteps: [
@@ -103,7 +103,7 @@ const copy: Record<"en" | "fr", ServiceDetailCopy> = {
     eyebrow: "Dégât d'eau au plafond",
     title: "Quoi faire, qui paie, et comment on refait le plafond",
     intro:
-      "Une tache brune qui n'y était pas hier. Peut-être un renflement, peut-être une goutte. La question n'est pas de savoir si c'est grave — c'est de savoir d'où vient l'eau, et qui s'en occupe. Notre ligne est répondue 24/7.",
+      "Une tache brune qui n'y était pas hier. Peut-être un renflement, peut-être une goutte. La question n'est pas de savoir si c'est grave — c'est de savoir d'où vient l'eau, et qui s'en occupe. Notre ligne est répondue en semaine, de 9 h à 17 h.",
     processTitle: "Les six premières heures",
     processIntro: "Ce que vous faites avant l'arrivée de quiconque détermine une bonne partie de la facture.",
     processSteps: [

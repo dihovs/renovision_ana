@@ -20,7 +20,7 @@ export const generateMetadata = localizedMetadata({
   en: {
     title: "Mould Removal and Remediation in Laval",
     description:
-      "Mould in a basement or after water damage in Laval and Montreal: we find the source, remove what's contaminated, and rebuild the room. Answered 24/7.",
+      "Mould in a basement or after water damage in Laval and Montreal: we find the source, remove what's contaminated, and rebuild the room.",
   },
 });
 

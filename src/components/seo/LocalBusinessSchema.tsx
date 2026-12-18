@@ -122,21 +122,16 @@ export default async function LocalBusinessSchema() {
       latitude: 45.5604,
       longitude: -73.6889,
     },
-    // Confirmed by the owner 2026-08-30: the line is answered at any hour, any
-    // day — Ana takes the call when the office doesn't. `00:00`–`23:59` across
-    // all seven days is schema.org's way of saying that, and it is what earns
-    // the "Open 24 hours" treatment in a local result.
-    //
-    // This describes REACHABILITY, which is what a person searching "dégât
-    // d'eau" at 3am is actually asking about. It is not a claim that a crew is
-    // dispatched overnight — keep the visible copy (see Header's emergency
-    // strip) aligned with that same distinction.
+    // Owner, 2026-12-18: the business is open weekdays 9:00–17:00 and the
+    // line is not answered around the clock. This replaces the 24/7 entry of
+    // 2026-08-30 and matches the hours on the contact page. Keep the two, and
+    // the Google Business Profile, saying the same thing.
     openingHoursSpecification: [
       {
         "@type": "OpeningHoursSpecification",
-        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-        opens: "00:00",
-        closes: "23:59",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+        opens: "09:00",
+        closes: "17:00",
       },
     ],
     // Bilingual service, declared rather than merely implied by the /en tree.

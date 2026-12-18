@@ -212,8 +212,8 @@ export default function ServiceDetailContent({
           </ol>
           <p className="mt-6 text-center text-sm text-charcoal/60">
             {locale === "fr"
-              ? "Notre ligne est répondue 24/7 au 579-999-5979"
-              : "Our line is answered 24/7 at 579-999-5979"}
+              ? "Notre ligne est répondue en semaine, de 9 h à 17 h, au 579-999-5979"
+              : "Our line is answered weekdays, 9 AM to 5 PM, at 579-999-5979"}
           </p>
         </section>
       )}

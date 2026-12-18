@@ -15,12 +15,12 @@ export const generateMetadata = localizedMetadata({
   fr: {
     title: "Refoulement d'égout à Laval et Montréal",
     description:
-      "Nettoyage après refoulement d'égout à Laval et Montréal : extraction, désinfection, retrait des matériaux contaminés et remise en état. Urgence répondue 24/7.",
+      "Nettoyage après refoulement d'égout à Laval et Montréal : extraction, désinfection, retrait des matériaux contaminés et remise en état.",
   },
   en: {
     title: "Sewer Backup Cleanup & Restoration",
     description:
-      "Sewer backup cleanup in Laval and Montreal — extraction, disinfection, removal of contaminated material, and full rebuild. Emergency line answered 24/7.",
+      "Sewer backup cleanup in Laval and Montreal — extraction, disinfection, removal of contaminated material, and full rebuild.",
   },
 });
 

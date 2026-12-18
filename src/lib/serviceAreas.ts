@@ -832,7 +832,7 @@ export const serviceAreas: ServiceArea[] = [
       tagline: "Renovation and water damage restoration in Terrebonne",
       metaTitle: "Water Damage & Renovation in Terrebonne",
       metaDescription:
-        "Renovation and water damage restoration in Terrebonne, Lachenaie and La Plaine: finished basements, kitchens and bathrooms, full rebuild. Answered 24/7.",
+        "Renovation and water damage restoration in Terrebonne, Lachenaie and La Plaine: finished basements, kitchens and bathrooms, full rebuild.",
       context: [
         "Terrebonne as it exists today dates from 22 August 2001, when three municipalities merged: Lachenaie, founded in 1683, La Plaine in 1830, and Terrebonne itself, incorporated in 1860. With 119,944 residents at the 2021 census, it is Quebec's tenth largest city.",
         "The city sits on the Rivière des Mille-Îles, and its historic core is built around Île-des-Moulins, where the saw mill and flour mill were built in 1804 and 1846 and the Moulin neuf in 1850. The site has been classified a historic site of national interest by the Government of Quebec since 1973.",
@@ -852,7 +852,7 @@ export const serviceAreas: ServiceArea[] = [
         {
           question: "How quickly can you get to Terrebonne?",
           answer:
-            "Our line is answered 24/7 and we plan the response from that call. We don't promise a fixed time: anyone guaranteeing a number of minutes without knowing what is happening at your address is guessing. What we can say is that drying starts before the liability question is settled, because the material isn't waiting.",
+            "Our line is answered weekdays, 9 AM to 5 PM, and we plan the response from that call. We don't promise a fixed time: anyone guaranteeing a number of minutes without knowing what is happening at your address is guessing. What we can say is that drying starts before the liability question is settled, because the material isn't waiting.",
         },
       ],
     },
@@ -861,7 +861,7 @@ export const serviceAreas: ServiceArea[] = [
       tagline: "Rénovation et restauration après dégât d'eau à Terrebonne",
       metaTitle: "Dégât d'eau et rénovation à Terrebonne",
       metaDescription:
-        "Rénovation et dégât d'eau à Terrebonne, Lachenaie et La Plaine : sous-sols finis, cuisines et salles de bain, remise en état après sinistre. Répondu 24/7.",
+        "Rénovation et dégât d'eau à Terrebonne, Lachenaie et La Plaine : sous-sols finis, cuisines et salles de bain, remise en état après sinistre.",
       context: [
         "Terrebonne telle qu'on la connaît aujourd'hui date du 22 août 2001, quand trois municipalités ont fusionné : Lachenaie, fondée en 1683, La Plaine, en 1830, et Terrebonne elle-même, constituée en 1860. Avec 119 944 habitants au recensement de 2021, c'est la dixième ville en importance au Québec.",
         "La ville borde la rivière des Mille Îles, et son noyau ancien s'organise autour de l'Île-des-Moulins, où le moulin à scie et le moulin à farine ont été construits en 1804 et 1846, et le Moulin neuf en 1850. Le site est classé lieu historique d'intérêt national par le gouvernement du Québec depuis 1973.",
@@ -881,7 +881,7 @@ export const serviceAreas: ServiceArea[] = [
         {
           question: "En combien de temps pouvez-vous venir à Terrebonne ?",
           answer:
-            "Notre ligne est répondue 24/7 et nous planifions l'intervention à partir de cet appel. Nous ne promettons pas un délai fixe : quelqu'un qui garantit un nombre de minutes sans savoir ce qui se passe chez vous devine. Ce que nous pouvons dire, c'est que l'assèchement commence avant que la question de la responsabilité soit réglée, parce que le matériau, lui, n'attend pas.",
+            "Notre ligne est répondue en semaine, de 9 h à 17 h, et nous planifions l'intervention à partir de cet appel. Nous ne promettons pas un délai fixe : quelqu'un qui garantit un nombre de minutes sans savoir ce qui se passe chez vous devine. Ce que nous pouvons dire, c'est que l'assèchement commence avant que la question de la responsabilité soit réglée, parce que le matériau, lui, n'attend pas.",
         },
       ],
     },
