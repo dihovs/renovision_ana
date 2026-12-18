@@ -138,7 +138,7 @@ export const WATER_DAMAGE_FAQ: Record<Locale, FaqItem[]> = {
     {
       question: "What should I do in the first hour?",
       answer:
-        "Stop the water at the shut-off valve if you can reach it safely, and kill power to the affected area at the panel rather than touching switches in a wet room. Then start photographing everything before you move it — that record is what an adjuster works from later. Move what you can lift out of the water; leave soaked heavy furniture where it is rather than dragging it across wet flooring. Call us at any hour: the line is answered 24/7.",
+        "Stop the water at the shut-off valve if you can reach it safely, and kill power to the affected area at the panel rather than touching switches in a wet room. Then start photographing everything before you move it — that record is what an adjuster works from later. Move what you can lift out of the water; leave soaked heavy furniture where it is rather than dragging it across wet flooring. Then call us: the line is answered weekdays, 9 AM to 5 PM.",
     },
     {
       question: "Will you have to demolish part of my home?",
@@ -165,7 +165,7 @@ export const WATER_DAMAGE_FAQ: Record<Locale, FaqItem[]> = {
     {
       question: "Que faire dans la première heure ?",
       answer:
-        "Fermez l'eau à la valve d'arrêt si vous pouvez l'atteindre sans danger, et coupez le courant de la zone touchée au panneau plutôt que de toucher aux interrupteurs dans une pièce mouillée. Photographiez ensuite tout avant de déplacer quoi que ce soit : c'est ce dossier que votre expert en sinistre utilisera. Sortez de l'eau ce que vous pouvez soulever ; laissez les meubles lourds imbibés en place plutôt que de les traîner sur un plancher mouillé. Appelez-nous à toute heure : la ligne est répondue 24/7.",
+        "Fermez l'eau à la valve d'arrêt si vous pouvez l'atteindre sans danger, et coupez le courant de la zone touchée au panneau plutôt que de toucher aux interrupteurs dans une pièce mouillée. Photographiez ensuite tout avant de déplacer quoi que ce soit : c'est ce dossier que votre expert en sinistre utilisera. Sortez de l'eau ce que vous pouvez soulever ; laissez les meubles lourds imbibés en place plutôt que de les traîner sur un plancher mouillé. Appelez-nous ensuite : la ligne est répondue en semaine, de 9 h à 17 h.",
     },
     {
       question: "Devrez-vous démolir une partie de ma maison ?",
@@ -200,7 +200,7 @@ export const SERVICES_PAGE_FAQ: Record<Locale, FaqItem[]> = {
     {
       question: "How fast can you respond to a water damage emergency?",
       answer:
-        "Our line is answered 24/7. For a water damage emergency in Laval or Montreal, we dispatch a crew the same day. Response time depends on distance, but emergency calls are always prioritized.",
+        "Our line is answered weekdays, 9 AM to 5 PM. For a water damage emergency in Laval or Montreal, we dispatch a crew the same day. Response time depends on distance, but emergency calls are always prioritized.",
     },
     {
       question: "Do you work with my insurance company?",
@@ -227,7 +227,7 @@ export const SERVICES_PAGE_FAQ: Record<Locale, FaqItem[]> = {
     {
       question: "Quels sont vos délais d'intervention pour un dégât d'eau ?",
       answer:
-        "Notre ligne est répondue 24/7. Pour une urgence dégât d'eau à Laval ou Montréal, on envoie une équipe le jour même. Le délai dépend de la distance, mais on priorise toujours les appels d'urgence.",
+        "Notre ligne est répondue en semaine, de 9 h à 17 h. Pour une urgence dégât d'eau à Laval ou Montréal, on envoie une équipe le jour même. Le délai dépend de la distance, mais on priorise toujours les appels d'urgence.",
     },
     {
       question: "Travaillez-vous avec mon assureur ?",

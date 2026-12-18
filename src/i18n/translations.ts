@@ -165,10 +165,9 @@ const en: Record<string, unknown> & {
   header: {
     freeEstimate: "Get a Free Estimate",
     emergencyPrompt: "Water damage emergency?",
-    // "Answered", not "on site" — Ana picks up any hour of any day, which is a
-    // real and verifiable claim. Overnight dispatch of a crew is not promised
-    // here, and the wording is deliberate about the difference.
-    emergencyAvailability: "Answered 24/7",
+    // Office hours, confirmed by the owner 2026-12-18. Matches the contact
+    // page and the schema's openingHoursSpecification.
+    emergencyAvailability: "Mon–Fri, 9 AM–5 PM",
   },
   hero: {
     eyebrow: "Water Damage Restoration & Renovation in Laval & Montreal",
@@ -508,9 +507,9 @@ const fr: typeof en = {
   header: {
     freeEstimate: "Estimation gratuite",
     emergencyPrompt: "Urgence dégât d'eau?",
-    // « Réponse », pas « intervention » : Ana répond à toute heure, ce qui est
-    // vérifiable. Le déplacement d'une équipe la nuit n'est pas promis ici.
-    emergencyAvailability: "Réponse 24/7",
+    // Heures de bureau confirmées par le propriétaire le 2026-12-18, comme la
+    // page Contact et l'openingHoursSpecification du schéma.
+    emergencyAvailability: "Lun–ven, 9 h–17 h",
   },
   hero: {
     eyebrow: "Restauration après dégât d'eau et rénovation à Laval et Montréal",

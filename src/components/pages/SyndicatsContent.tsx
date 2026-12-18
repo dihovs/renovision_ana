@@ -74,7 +74,7 @@ const copy: Record<
     eyebrow: "For Condo Syndicates",
     title: "A Contractor Who Knows How a Syndicate Works",
     intro:
-      "You've just learned that it's the syndicate that has to act. That's correct: after a loss it is the syndicate that must step in and have the work carried out to repair the damage and preserve the building, and it is the syndicate's insurer that takes the file first. What's left is the part nobody explains — who does the work, in an occupied building, and how it gets invoiced. Our line is answered 24/7.",
+      "You've just learned that it's the syndicate that has to act. That's correct: after a loss it is the syndicate that must step in and have the work carried out to repair the damage and preserve the building, and it is the syndicate's insurer that takes the file first. What's left is the part nobody explains — who does the work, in an occupied building, and how it gets invoiced. Our line is answered weekdays, 9 AM to 5 PM.",
     benefitsTitle: "What a board actually needs",
     benefitsIntro: "Six things, and they're always the same.",
     benefits: [
@@ -138,7 +138,7 @@ const copy: Record<
     eyebrow: "Pour les syndicats de copropriété",
     title: "Un entrepreneur qui connaît le fonctionnement d'un syndicat",
     intro:
-      "Vous venez d'apprendre que c'est au syndicat d'agir. C'est exact : après un sinistre, c'est le syndicat qui doit intervenir et faire exécuter les travaux nécessaires pour réparer les dommages et conserver l'immeuble, et c'est son assureur qui prend le dossier en charge en premier. Reste la partie que personne n'explique — qui fait le travail, dans un immeuble occupé, et comment il se facture. Notre ligne est répondue 24/7.",
+      "Vous venez d'apprendre que c'est au syndicat d'agir. C'est exact : après un sinistre, c'est le syndicat qui doit intervenir et faire exécuter les travaux nécessaires pour réparer les dommages et conserver l'immeuble, et c'est son assureur qui prend le dossier en charge en premier. Reste la partie que personne n'explique — qui fait le travail, dans un immeuble occupé, et comment il se facture. Notre ligne est répondue en semaine, de 9 h à 17 h.",
     benefitsTitle: "Ce dont un conseil d'administration a besoin",
     benefitsIntro: "Six choses, et ce sont toujours les mêmes.",
     benefits: [

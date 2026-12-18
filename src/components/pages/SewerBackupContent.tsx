@@ -47,14 +47,14 @@ const copy: Record<"en" | "fr", ServiceDetailCopy> = {
     eyebrow: "Sewer Backup Cleanup",
     title: "When the Water Comes Back Up the Drain",
     intro:
-      "A sewer backup isn't a flood of clean water — it's contaminated, and the clock on it is shorter. Our line is answered 24/7. Here's how the job runs, from the first call to the floor going back down.",
+      "A sewer backup isn't a flood of clean water — it's contaminated, and the clock on it is shorter. Our line is answered weekdays, 9 AM to 5 PM. Here's how the job runs, from the first call to the floor going back down.",
     processTitle: "How It Works",
     processIntro:
       "The same four stages whether it's one basement bathroom or a backed-up stack in a multiplex.",
     processSteps: [
       {
         title: "Call & Containment",
-        desc: "You call — any hour, any day. We get the affected area sealed off first so contaminated water doesn't get tracked through the rest of the house.",
+        desc: "You call us. We get the affected area sealed off first so contaminated water doesn't get tracked through the rest of the house.",
       },
       {
         title: "Extraction & Sanitation",
@@ -111,14 +111,14 @@ const copy: Record<"en" | "fr", ServiceDetailCopy> = {
     eyebrow: "Nettoyage après refoulement d'égout",
     title: "Quand l'eau remonte par le drain",
     intro:
-      "Un refoulement d'égout n'est pas une inondation d'eau propre : l'eau est contaminée, et le délai pour agir est plus court. Notre ligne est répondue 24/7. Voici comment se déroule le travail, du premier appel à la repose du plancher.",
+      "Un refoulement d'égout n'est pas une inondation d'eau propre : l'eau est contaminée, et le délai pour agir est plus court. Notre ligne est répondue en semaine, de 9 h à 17 h. Voici comment se déroule le travail, du premier appel à la repose du plancher.",
     processTitle: "Comment ça fonctionne",
     processIntro:
       "Les quatre mêmes étapes, qu'il s'agisse d'une salle de bain au sous-sol ou d'une colonne refoulée dans un multiplex.",
     processSteps: [
       {
         title: "Appel et confinement",
-        desc: "Vous appelez — à toute heure, tous les jours. Nous commençons par isoler la zone touchée pour que l'eau contaminée ne se propage pas dans le reste de la maison.",
+        desc: "Vous nous appelez. Nous commençons par isoler la zone touchée pour que l'eau contaminée ne se propage pas dans le reste de la maison.",
       },
       {
         title: "Extraction et assainissement",

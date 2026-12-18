@@ -14,12 +14,12 @@ export const generateMetadata = localizedMetadata({
   fr: {
     title: "Dégât d'eau au plafond à Laval et Montréal",
     description:
-      "Tache ou plafond gonflé après un dégât d'eau à Laval ou Montréal : quoi faire, qui paie, réparer ou remplacer. Urgence répondue 24/7.",
+      "Tache ou plafond gonflé après un dégât d'eau à Laval ou Montréal : quoi faire, qui paie, réparer ou remplacer.",
   },
   en: {
     title: "Ceiling Water Damage Repair in Laval",
     description:
-      "Ceiling water damage in Laval and Montreal: what to do first, who pays, and whether it gets patched or replaced. Emergency line answered 24/7.",
+      "Ceiling water damage in Laval and Montreal: what to do first, who pays, and whether it gets patched or replaced.",
   },
 });
 

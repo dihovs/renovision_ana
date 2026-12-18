@@ -71,7 +71,7 @@ export default async function AssureursPage({
                 name: "How fast can you respond to a water damage claim?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Our line is answered 24/7. We arrive with a camera, a moisture meter, and a scope template. The file comes back the way your system expects it.",
+                  text: "Our line is answered weekdays, 9 AM to 5 PM. We arrive with a camera, a moisture meter, and a scope template. The file comes back the way your system expects it.",
                 },
               },
             ],
@@ -114,7 +114,7 @@ export default async function AssureursPage({
                 name: "Quel est votre délai d'intervention pour un dégât d'eau ?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Notre ligne est répondue 24/7. Nous arrivons avec un appareil photo, un humidimètre et un modèle de portée écrite. Le dossier revient comme votre système l'attend.",
+                  text: "Notre ligne est répondue en semaine, de 9 h à 17 h. Nous arrivons avec un appareil photo, un humidimètre et un modèle de portée écrite. Le dossier revient comme votre système l'attend.",
                 },
               },
             ],
