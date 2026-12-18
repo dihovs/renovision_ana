@@ -3,6 +3,7 @@
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { useChat } from "@/components/chat/ChatProvider";
 import ChatWidget from "@/components/chat/ChatWidget";
+import Link from "@/components/ui/LocaleLink";
 import FeatureCard from "@/components/ui/FeatureCard";
 import CtaBand from "@/components/home/CtaBand";
 import Reveal from "@/components/ui/Reveal";
@@ -49,10 +50,10 @@ import { estimatorFaqEn, estimatorFaqFr } from "@/lib/estimatorFaq";
 
 const copy = {
   en: {
-    eyebrow: "Free Online Estimate",
-    title: "Know What Your Renovation Will Cost — in Minutes, Not Days",
+    eyebrow: "Your price in minutes, no email",
+    title: "Free Online Renovation Estimate in Laval & Montreal",
     intro:
-      "Most contractors call you back in 3 days with a rough number. You get your price in 5 minutes — no forms, no waiting, free. We're the only ones in Laval who can do this, because Opus 5 runs the math on our real job data, not on generic averages. Every line is reviewed by an estimator who knows the local market. The result: a detailed price range with at least 95% accuracy, validated on 200+ Laval projects. And because some things only show up on-site, we give you a range, not a fixed number — the confirmation visit is always included.",
+      "Most contractors call you back in 3 days with a rough number. You get your price in 5 minutes — no forms, no email, free. The estimator prices every line from our real price list, built on our own Laval jobs, not on generic averages. And because some things only show up on-site, we give you a range, not a fixed number — the confirmation visit is always included.",
     ctaStart: "Start my free estimate",
     ctaCall: "Or call us",
     toolTitle: "Your estimate starts here",
@@ -89,8 +90,8 @@ const copy = {
         desc: "Material prices, subcontractor rates, and labour costs collected weekly by our team from our own job sites and local suppliers — not a national average.",
       },
       {
-        label: "95%+ accuracy — validated on 200+ Laval projects",
-        desc: "Opus 5 runs the math on our real job data, not generic averages. Every line is reviewed by an estimator. The result is documented and measured.",
+        label: "Priced from our list, not guessed",
+        desc: "The AI picks the line items for your project; every dollar comes from our real price list, never from the AI. Artush confirms the final number before work starts.",
       },
       {
         label: "A range, not a fixed price",
@@ -124,6 +125,8 @@ const copy = {
     ],
     sampleNote:
       "These are single line-item rates, not full-project totals — a real project combines dozens of these depending on scope. The estimator does that math for you.",
+    guidesTitle: "Price guides by type of work",
+    guides: [{ label: "Water damage repair cost in Laval", href: "/estimation/water-damage" }],
     categoriesTitle: "What the estimator covers",
     categoriesIntro: "Every category below is priced from the same catalogue — click through to see the service in detail.",
     categories: [
@@ -180,10 +183,10 @@ const copy = {
     faq: estimatorFaqEn,
   },
   fr: {
-    eyebrow: "Estimation gratuite en ligne",
-    title: "Sachez combien coûtera votre rénovation — en quelques minutes",
+    eyebrow: "Votre prix en quelques minutes, sans courriel",
+    title: "Estimation de rénovation gratuite en ligne à Laval et Montréal",
     intro:
-      "Les autres entrepreneurs vous rappellent dans 3 jours pour un chiffre approximatif. Vous, vous obtenez votre prix en 5 minutes — sans formulaire, gratuit. Nous sommes les seuls à Laval à pouvoir le faire, parce qu'Opus 5 calcule en continu sur nos vrais chantiers, pas sur des moyennes. Chaque ligne est relue par un estimateur qui connaît le marché local. Résultat : une fourchette détaillée d'une précision d'au moins 95 %, validée sur 200+ chantiers lavallois. Et parce que certaines choses ne se voient que sur place, on vous donne une fourchette, pas un chiffre fixe — la visite de confirmation est toujours incluse.",
+      "Les autres entrepreneurs vous rappellent dans 3 jours pour un chiffre approximatif. Vous, vous obtenez votre prix en 5 minutes — sans formulaire, sans courriel, gratuit. L'estimateur chiffre chaque poste avec notre vraie liste de prix, bâtie sur nos propres chantiers à Laval, pas sur des moyennes. Et parce que certaines choses ne se voient que sur place, on vous donne une fourchette, pas un chiffre fixe — la visite de confirmation est toujours incluse.",
     ctaStart: "Lancer mon estimation gratuite",
     ctaCall: "Ou appelez-nous",
     toolTitle: "Votre estimation commence ici",
@@ -220,8 +223,8 @@ const copy = {
         desc: "Prix des matériaux, tarifs de sous-traitance et main-d'œuvre : collectés chaque semaine par notre équipe sur nos propres chantiers et auprès des fournisseurs locaux.",
       },
       {
-        label: "95 % de précision — validé sur 200+ chantiers lavallois",
-        desc: "Opus 5 croise nos prix réels, pas des moyennes génériques. Chaque ligne est relue par un estimateur. L'écart entre l'estimation et la facture est documenté et mesuré.",
+        label: "Calculé sur notre liste de prix, pas deviné",
+        desc: "L'IA choisit les postes de votre projet; chaque dollar vient de notre vraie liste de prix, jamais de l'IA. Artush confirme le montant final avant les travaux.",
       },
       {
         label: "Une fourchette, pas un prix fixe",
@@ -255,6 +258,8 @@ const copy = {
     ],
     sampleNote:
       "Ce sont des tarifs à la pièce, pas des totaux de projet — un vrai projet combine des dizaines de ces postes selon l'ampleur des travaux. C'est ce calcul que fait l'estimateur pour vous.",
+    guidesTitle: "Guides de prix par type de travaux",
+    guides: [{ label: "Coût de réparation d'un dégât d'eau à Laval", href: "/estimation/water-damage" }],
     categoriesTitle: "Ce que couvre l'estimateur",
     categoriesIntro: "Chaque catégorie ci-dessous est chiffrée à partir du même catalogue — cliquez pour voir le service en détail.",
     categories: [
@@ -374,6 +379,25 @@ export default function EstimatorContent() {
         <div data-estimate-cta className="mt-8">
           <ChatWidget variant="inline" />
         </div>
+      </section>
+
+      {/* Per-renovation cost pages. Each one targets a single "how much does X
+          cost" search with real numbers on the page; this block is their main
+          internal link. Add each new guide to `guides` as it goes live. */}
+      <section className="mx-auto max-w-3xl px-4 pb-16 text-center sm:px-6 lg:px-8">
+        <h2 className="font-heading text-xl font-bold text-brand-blue">{c.guidesTitle}</h2>
+        <ul className="mt-4 flex flex-wrap justify-center gap-3">
+          {c.guides.map(({ label, href }) => (
+            <li key={href}>
+              <Link
+                href={href}
+                className="inline-block rounded-full border-2 border-brand-green px-5 py-2 text-sm font-bold text-brand-green-dark transition-colors hover:bg-brand-green hover:text-white"
+              >
+                {label} →
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="bg-brand-blue-light/40 py-20">

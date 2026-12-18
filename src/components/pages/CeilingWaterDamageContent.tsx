@@ -96,6 +96,10 @@ const copy: Record<"en" | "fr", ServiceDetailCopy> = {
         label: "Who actually pays for a condo water loss in Quebec",
         href: "/blog/condo-water-damage-who-pays",
       },
+      priceLink: {
+        label: "What will the repair cost? See our prices",
+        href: "/estimation/water-damage",
+      },
     },
     faq: CEILING_FAQ.en,
   },
@@ -159,6 +163,10 @@ const copy: Record<"en" | "fr", ServiceDetailCopy> = {
       alsoSee: {
         label: "Qui paie vraiment un dégât d'eau en copropriété au Québec",
         href: "/blog/condo-water-damage-who-pays",
+      },
+      priceLink: {
+        label: "Combien coûtera la réparation? Voir nos prix",
+        href: "/estimation/water-damage",
       },
     },
     faq: CEILING_FAQ.fr,

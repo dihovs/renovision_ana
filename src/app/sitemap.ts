@@ -7,6 +7,7 @@ import { serviceAreas } from "@/lib/serviceAreas";
 const routes = [
   "/",
   "/estimation",
+  "/estimation/water-damage",
   "/services",
   "/services/water-damage",
   "/services/water-damage/ceiling",

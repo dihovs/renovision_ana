@@ -98,6 +98,10 @@ const copy: Record<"en" | "fr", ServiceDetailCopy> = {
         label: "Damage to a ceiling? What to do, and who pays",
         href: "/services/water-damage/ceiling",
       },
+      priceLink: {
+        label: "What will the repair cost? See our prices",
+        href: "/estimation/water-damage",
+      },
     },
   },
   fr: {
@@ -191,6 +195,10 @@ const copy: Record<"en" | "fr", ServiceDetailCopy> = {
       alsoSee: {
         label: "Un dégât au plafond? Quoi faire, et qui paie",
         href: "/services/water-damage/ceiling",
+      },
+      priceLink: {
+        label: "Combien coûtera la réparation? Voir nos prix",
+        href: "/estimation/water-damage",
       },
     },
   },
