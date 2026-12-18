@@ -1364,7 +1364,7 @@ export const blogPosts: BlogPost[] = [
         },
         {
           type: "paragraph",
-          text: "On our own website, this shift is already live. Our AI-assisted chat tool on renovisionana.ca helps you describe your project and generates a preliminary price range from our 128-item catalog in minutes. Our 24/7 voice agent answers every call, qualifies leads, and schedules appointments. Our SMS system handles dispatch and follow-up automatically. And our iOS app is designed around a digital drying log that replaces the notebook.",
+          text: "On our own website, this shift is already live. Our AI-assisted chat tool on renovisionana.ca helps you describe your project and generates a preliminary price range from our 128-item catalog in minutes. Our SMS system handles dispatch and follow-up automatically. And our iOS app is designed around a digital drying log that replaces the notebook.",
         },
         {
           type: "paragraph",
@@ -1517,7 +1517,7 @@ export const blogPosts: BlogPost[] = [
         },
         {
           type: "paragraph",
-          text: "Sur notre propre site, ce virage est déjà en place. Notre outil d'estimation assisté par IA sur renovisionana.ca vous aide à décrire votre projet et génère une fourchette de prix préliminaire à partir de notre catalogue de 128 postes en quelques minutes. Notre agent vocal 24/7 répond à chaque appel, qualifie les leads et planifie les rendez-vous. Notre système SMS gère l'envoi et le suivi automatiquement. Et notre application iOS est conçue autour d'un journal de séchage numérique qui remplace le carnet de notes.",
+          text: "Sur notre propre site, ce virage est déjà en place. Notre outil d'estimation assisté par IA sur renovisionana.ca vous aide à décrire votre projet et génère une fourchette de prix préliminaire à partir de notre catalogue de 128 postes en quelques minutes. Notre système SMS gère l'envoi et le suivi automatiquement. Et notre application iOS est conçue autour d'un journal de séchage numérique qui remplace le carnet de notes.",
         },
         {
           type: "paragraph",
