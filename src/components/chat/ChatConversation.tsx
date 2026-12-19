@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import LeadCaptureForm from "./LeadCaptureForm";
+import EmailGateForm from "./EmailGateForm";
 import HandymanCalculator, { type TripFeeOutcome } from "./HandymanCalculator";
 import { ChatMessage } from "./chatLogic";
 import { calculateHandymanEstimate, calculateTax, formatCents, formatCentsPrecise } from "@/lib/estimator/calculate";
@@ -25,6 +26,8 @@ import type { ProjectBrief } from "@/lib/projectBrief";
 export type ChatVariant = "floating" | "inline";
 
 type ChatTrack = "unset" | "handyman" | "renovation";
+
+const UNLOCK_STORAGE_KEY = "renovision-estimator-unlock";
 
 let idCounter = 0;
 const nextId = () => `msg-${++idCounter}`;
@@ -86,26 +89,39 @@ function selectPhotosToSend(all: string[]): string[] {
   return kept.reverse();
 }
 
-type UiStep = "chat" | "leadCapture" | "done";
+type UiStep = "chat" | "leadCapture" | "emailGate" | "done";
 
 type ChatStreamEvent =
   | { type: "text"; text: string }
   | ({ type: "estimate" } & EstimateDetails)
   | { type: "collectContact"; brief?: ProjectBrief | null }
   | { type: "error"; message: string }
+  | { type: "rateLimited" }
+  | { type: "emailRequired" }
   | { type: "done" };
 
 async function streamChat(
   history: { role: "user" | "assistant"; content: string; imageDataUrl?: string }[],
   locale: "en" | "fr",
   track: "handyman" | "renovation",
+  unlockToken: string | null,
   onEvent: (event: ChatStreamEvent) => void,
 ) {
   const res = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages: history, locale, track }),
+    body: JSON.stringify({ messages: history, locale, track, unlockToken: unlockToken ?? undefined }),
   });
+
+  if (res.status === 403) {
+    onEvent({ type: "emailRequired" });
+    return;
+  }
+
+  if (res.status === 429) {
+    onEvent({ type: "rateLimited" });
+    return;
+  }
 
   if (!res.ok || !res.body) {
     onEvent({ type: "error", message: "Request failed" });
@@ -160,6 +176,18 @@ export default function ChatConversation({
   const [inputValue, setInputValue] = useState("");
   const [leadSubmitted, setLeadSubmitted] = useState(false);
   const [isSending, setIsSending] = useState(false);
+  // Set once the visitor has given an email after their free estimates (see
+  // src/lib/chatRateLimit.ts). Kept in localStorage so a reload doesn't ask again.
+  const [unlockToken, setUnlockToken] = useState<string | null>(null);
+  /** The conversation as it stood when the email step interrupted it. */
+  const pendingHistoryRef = useRef<ChatMessage[] | null>(null);
+  useEffect(() => {
+    try {
+      setUnlockToken(window.localStorage.getItem(UNLOCK_STORAGE_KEY));
+    } catch {
+      // Storage blocked (private mode); they'll be asked again, which is fine.
+    }
+  }, []);
   const listRef = useRef<HTMLDivElement>(null);
   const listEndRef = useRef<HTMLDivElement>(null);
   const calculatorRef = useRef<HTMLDivElement>(null);
@@ -275,6 +303,25 @@ export default function ChatConversation({
     const userMessage: ChatMessage = { id: nextId(), role: "user", content: text, imageDataUrl };
     const history = [...messages, userMessage];
     setMessages(history);
+    await streamHistory(history, unlockToken);
+  }
+
+  /** After the email step: send the message that was waiting, as it was. */
+  async function handleUnlocked(token: string) {
+    setUnlockToken(token);
+    try {
+      window.localStorage.setItem(UNLOCK_STORAGE_KEY, token);
+    } catch {
+      // Not fatal; the token still works for this visit.
+    }
+    setStep("chat");
+    pushAssistant(locale === "fr" ? "Merci! On continue." : "Thanks! Let's keep going.");
+    const pending = pendingHistoryRef.current;
+    pendingHistoryRef.current = null;
+    if (pending) await streamHistory(pending, token);
+  }
+
+  async function streamHistory(history: ChatMessage[], token: string | null) {
     setIsSending(true);
 
     const assistantId = nextId();
@@ -285,6 +332,7 @@ export default function ChatConversation({
         history.map((m) => ({ role: m.role, content: m.content, imageDataUrl: m.imageDataUrl })),
         locale,
         track === "handyman" ? "handyman" : "renovation",
+        token,
         (event) => {
           if (event.type === "text") {
             if (!assistantStarted) {
@@ -313,6 +361,25 @@ export default function ChatConversation({
             setStep("leadCapture");
           } else if (event.type === "error") {
             pushError();
+          } else if (event.type === "emailRequired") {
+            // Past the free estimates for today. Explain why before asking.
+            pushAssistant(
+              locale === "fr"
+                ? "Vous avez utilisé vos 5 estimations gratuites. Pour garder cet outil gratuit pour tous et bloquer les abus automatisés, entrez votre courriel pour continuer. Nous ne l'utiliserons pour rien d'autre, sauf si vous cochez la case pour avoir de nos nouvelles."
+                : "You've used your 5 free estimates. To keep this tool free for everyone and stop automated abuse, enter your email to keep going. We won't use it for anything else unless you tick the box to hear from us.",
+            );
+            pendingHistoryRef.current = history;
+            setStep("emailGate");
+            return;
+          } else if (event.type === "rateLimited") {
+            // The hard daily cap. Don't lose the lead over it: say so plainly
+            // and open the contact form so they can still be called back.
+            pushAssistant(
+              locale === "fr"
+                ? "Vous avez atteint la limite d'estimations pour aujourd'hui. Réessayez demain, ou laissez vos coordonnées ci-dessous et nous vous rappellerons."
+                : "You've reached today's estimate limit. Please try again tomorrow, or leave your details below and we'll call you back.",
+            );
+            setStep("leadCapture");
           }
         },
       );
@@ -523,7 +590,9 @@ export default function ChatConversation({
         <div ref={listEndRef} />
       </div>
 
-      {step === "leadCapture" && !leadSubmitted ? (
+      {step === "emailGate" ? (
+        <EmailGateForm onUnlocked={handleUnlocked} />
+      ) : step === "leadCapture" && !leadSubmitted ? (
         <LeadCaptureForm
           leadSource={leadSourceFor("chat")}
           onSubmit={handleLeadSubmit}
