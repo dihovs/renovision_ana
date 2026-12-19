@@ -90,6 +90,46 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          /**
+           * Content Security Policy, REPORT-ONLY for now.
+           *
+           * Mozilla Observatory docked the site 25 points (grade B) for having
+           * no CSP. Report-only means browsers log what the policy WOULD have
+           * blocked (in the dev-tools console) but block nothing, so no page
+           * can break while we find out what the policy missed. Once a few
+           * days of browsing the marketing pages, the admin, the crew/hub/quote
+           * links and the /admin/ana voice widget show no violations, rename
+           * the key to `Content-Security-Policy` to enforce it. Observatory
+           * only scores the enforced header, so the grade moves then, not now.
+           *
+           * What each source is for:
+           * - 'unsafe-inline' scripts: Next inlines its hydration data. A
+           *   nonce-based policy is stricter but forces every page dynamic.
+           * - unpkg.com + elevenlabs.io: the voice widget on /admin/ana.
+           * - img https: + data: + blob: — Google static maps and other remote
+           *   images, plus crew photos that are carried inline as data URLs.
+           * - Vercel Analytics is served from this origin (/_vercel/insights).
+           * - Supabase, Twilio, Graph etc. are only called from the server,
+           *   so the browser never needs them.
+           */
+          {
+            key: "Content-Security-Policy-Report-Only",
+            value: [
+              "default-src 'self'",
+              "script-src 'self' 'unsafe-inline' https://unpkg.com",
+              "style-src 'self' 'unsafe-inline'",
+              "img-src 'self' data: blob: https:",
+              "font-src 'self' data:",
+              "connect-src 'self' https://unpkg.com https://*.elevenlabs.io wss://*.elevenlabs.io",
+              "media-src 'self' blob: data: https://*.elevenlabs.io",
+              "worker-src 'self' blob:",
+              "frame-src 'self'",
+              "object-src 'none'",
+              "base-uri 'self'",
+              "form-action 'self'",
+              "frame-ancestors 'none'",
+            ].join("; "),
+          },
         ],
       },
       {
