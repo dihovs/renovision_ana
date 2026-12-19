@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { calculateEstimate, formatCents, formatCentsPrecise } from "@/lib/estimator/calculate";
 import type { ScopeLine } from "@/lib/estimator/types";
 import { sanitizeBrief } from "@/lib/projectBrief";
+import { checkEstimatorGate, recordEstimate } from "@/lib/chatRateLimit";
 import { CHAT_TOOLS, HANDYMAN_CHAT_TOOLS, buildSystemPrompt, type ChatTrack } from "./chatTools";
 
 export const runtime = "nodejs";
@@ -48,6 +49,8 @@ export async function POST(request: Request) {
     messages?: IncomingMessage[];
     locale?: "en" | "fr";
     track?: ChatTrack;
+    /** Returned by /api/chat/unlock once the visitor has given an email. */
+    unlockToken?: string;
   };
   const incoming = Array.isArray(body.messages) ? body.messages : [];
   const locale = body.locale === "fr" ? "fr" : "en";
@@ -55,6 +58,20 @@ export async function POST(request: Request) {
 
   if (incoming.length === 0) {
     return Response.json({ error: "No messages provided." }, { status: 400 });
+  }
+
+  // Free estimates, the email step and the hard daily cap — see
+  // src/lib/chatRateLimit.ts. Checked after the cheap validation so malformed
+  // requests don't count against a visitor.
+  const gate = await checkEstimatorGate(request, body.unlockToken);
+  if (gate.status === "email_required") {
+    return Response.json({ error: "email_required" }, { status: 403 });
+  }
+  if (gate.status === "blocked") {
+    return Response.json(
+      { error: "rate_limited", retryAfterSeconds: gate.retryAfterSeconds },
+      { status: 429, headers: { "Retry-After": String(gate.retryAfterSeconds) } },
+    );
   }
 
   const client = new Anthropic();
@@ -112,6 +129,7 @@ export async function POST(request: Request) {
                 .map((l) => ({ itemCode: l.itemCode, quantity: l.quantity }));
 
               const result = calculateEstimate(scope);
+              if (result.lines.length > 0) await recordEstimate(request);
 
               // The customer sees only the range; the itemized breakdown and
               // tax math ride along so the widget can forward them to the lead
