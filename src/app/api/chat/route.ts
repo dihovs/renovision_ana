@@ -37,6 +37,16 @@ function toAnthropicMessage(message: IncomingMessage): Anthropic.MessageParam {
   return { role: message.role, content };
 }
 
+/** Haiku 5.5 sometimes sends the brief as a JSON string instead of an object. */
+function parseBrief(brief: unknown): unknown {
+  if (typeof brief !== "string") return brief;
+  try {
+    return JSON.parse(brief);
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(request: Request) {
   if (!process.env.ANTHROPIC_API_KEY) {
     return Response.json(
@@ -187,7 +197,7 @@ export async function POST(request: Request) {
               // the owner's copy of "no water damage reported" is not something
               // to read back to the person who said it.
               const input = block.input as { brief?: unknown };
-              emit({ type: "collectContact", brief: sanitizeBrief(input.brief) });
+              emit({ type: "collectContact", brief: sanitizeBrief(parseBrief(input.brief)) });
               toolResults.push({
                 type: "tool_result",
                 tool_use_id: block.id,
