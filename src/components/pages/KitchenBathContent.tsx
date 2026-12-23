@@ -61,6 +61,10 @@ const copy: Record<"en" | "fr", ServiceDetailCopy> = {
         label: "Read the bathroom renovation ROI breakdown",
         href: "/blog/bathroom-renovation-roi-laval-montreal",
       },
+      priceLink: {
+        label: "What does a bathroom or kitchen cost? See our prices",
+        href: "/estimation/renovation-prices#bathroom",
+      },
     },
   },
   fr: {
@@ -118,6 +122,10 @@ const copy: Record<"en" | "fr", ServiceDetailCopy> = {
       readMore: {
         label: "Lire l'analyse du rendement d'une rénovation de salle de bain",
         href: "/blog/bathroom-renovation-roi-laval-montreal",
+      },
+      priceLink: {
+        label: "Combien coûte une salle de bain ou une cuisine? Voir nos prix",
+        href: "/estimation/renovation-prices#bathroom",
       },
     },
   },

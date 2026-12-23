@@ -126,7 +126,10 @@ const copy = {
     sampleNote:
       "These are single line-item rates, not full-project totals — a real project combines dozens of these depending on scope. The estimator does that math for you.",
     guidesTitle: "Price guides by type of work",
-    guides: [{ label: "Water damage repair cost in Laval", href: "/estimation/water-damage" }],
+    guides: [
+      { label: "Renovation prices for common jobs", href: "/estimation/renovation-prices" },
+      { label: "Water damage repair cost in Laval", href: "/estimation/water-damage" },
+    ],
     categoriesTitle: "What the estimator covers",
     categoriesIntro: "Every category below is priced from the same catalogue — click through to see the service in detail.",
     categories: [
@@ -259,7 +262,10 @@ const copy = {
     sampleNote:
       "Ce sont des tarifs à la pièce, pas des totaux de projet — un vrai projet combine des dizaines de ces postes selon l'ampleur des travaux. C'est ce calcul que fait l'estimateur pour vous.",
     guidesTitle: "Guides de prix par type de travaux",
-    guides: [{ label: "Coût de réparation d'un dégât d'eau à Laval", href: "/estimation/water-damage" }],
+    guides: [
+      { label: "Prix de rénovation pour les travaux courants", href: "/estimation/renovation-prices" },
+      { label: "Coût de réparation d'un dégât d'eau à Laval", href: "/estimation/water-damage" },
+    ],
     categoriesTitle: "Ce que couvre l'estimateur",
     categoriesIntro: "Chaque catégorie ci-dessous est chiffrée à partir du même catalogue — cliquez pour voir le service en détail.",
     categories: [
