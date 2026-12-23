@@ -1,5 +1,6 @@
 import { notifyNewLead } from "@/lib/notify/owner";
 import { generateReference } from "@/lib/leads/reference";
+import { fromSpamSource, isSpamSource, toSpamSource } from "@/lib/leads/spam";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { ProjectBrief } from "./projectBrief";
 
@@ -90,6 +91,8 @@ export type NewLead = {
   contactRole?: string;
   isEmergency?: boolean;
   heardAbout?: string;
+  /** Set only on leads held as spam, where it records why — see leads/spam.ts. */
+  notes?: string;
 };
 
 const url = process.env.SUPABASE_URL;
@@ -156,6 +159,19 @@ export async function saveLead(lead: NewLead): Promise<SavedLead | null> {
       contact_role: lead.contactRole ?? null,
       is_emergency: lead.isEmergency ?? null,
       heard_about: lead.heardAbout ?? null,
+      ...(lead.notes ? { notes: lead.notes } : {}),
+  };
+
+  // A held lead is stored silently: the alert is the thing the spam was costing.
+  const alertOwner = () => {
+    if (isSpamSource(lead.source)) return;
+    notifyNewLead({
+      name: lead.name,
+      phone: lead.phone,
+      address: lead.address,
+      isEmergency: lead.isEmergency,
+      source: lead.source,
+    });
   };
 
   // Six random digits collide about as often as you would expect them to, which
@@ -173,13 +189,7 @@ export async function saveLead(lead: NewLead): Promise<SavedLead | null> {
     // Tell him it landed. Fire-and-forget by design — a slow Twilio must not
     // add latency to a customer's form submission, and a failed text must
     // never cost the enquiry that caused it.
-    notifyNewLead({
-      name: lead.name,
-      phone: lead.phone,
-      address: lead.address,
-      isEmergency: lead.isEmergency,
-      source: lead.source,
-    });
+    alertOwner();
     return {
       id: first.data.id as string,
       reference: (first.data.reference as string | null) ?? null,
@@ -211,13 +221,7 @@ export async function saveLead(lead: NewLead): Promise<SavedLead | null> {
   if (retry.error) throw new Error(`Supabase insert failed: ${retry.error.message}`);
   // The reduced insert is still a real lead, and a pending migration is not a
   // reason for him not to hear about it.
-  notifyNewLead({
-    name: lead.name,
-    phone: lead.phone,
-    address: lead.address,
-    isEmergency: lead.isEmergency,
-    source: lead.source,
-  });
+  alertOwner();
   // No reference on this path: `reference` is one of the columns that may be
   // pending, so the customer is told the estimate is on its way without a
   // number rather than being read one that was never stored.
@@ -249,17 +253,26 @@ const LEAD_PENDING_COLUMNS = [
 /** Newest first — the only order the pipeline view ever needs.
 
     `clientId` scopes it to one client's requests, for the client hub
-    (`leads.client_id`, migration 0004 — set when a lead converts). */
-export async function listLeads(limit = 200, clientId?: string): Promise<StoredLead[]> {
+    (`leads.client_id`, migration 0004 — set when a lead converts).
+
+    Leads held as spam are left out unless asked for, so every count, brief and
+    dashboard that calls this stays about customers. Only the Leads page, which
+    has a Spam filter to show them under, passes `includeSpam`. */
+export async function listLeads(
+  limit = 200,
+  clientId?: string,
+  { includeSpam = false }: { includeSpam?: boolean } = {},
+): Promise<StoredLead[]> {
   const db = getClient();
   if (!db) return [];
 
   async function query(columns: string) {
-    const q = db!
+    let q = db!
       .from("leads")
       .select(columns)
       .order("created_at", { ascending: false })
       .limit(limit);
+    if (!includeSpam) q = q.not("source", "like", "spam:%");
     return clientId ? q.eq("client_id", clientId) : q;
   }
 
@@ -288,6 +301,19 @@ export async function updateLeadStatus(id: string, status: LeadStatus): Promise<
   const db = getClient();
   if (!db) throw new Error("Lead storage is not configured");
   const { error } = await db.from("leads").update({ status }).eq("id", id);
+  if (error) throw new Error(`Supabase update failed: ${error.message}`);
+}
+
+/** Move a lead into or out of Spam. Reversible: the original source is kept
+ *  inside the marker and comes back exactly as it was. */
+export async function setLeadSpam(id: string, spam: boolean): Promise<void> {
+  const db = getClient();
+  if (!db) throw new Error("Lead storage is not configured");
+  const { data, error: readError } = await db.from("leads").select("source").eq("id", id).single();
+  if (readError) throw new Error(`Supabase select failed: ${readError.message}`);
+  const current = data.source as string | null;
+  const source = spam ? toSpamSource(current) : fromSpamSource(current);
+  const { error } = await db.from("leads").update({ source }).eq("id", id);
   if (error) throw new Error(`Supabase update failed: ${error.message}`);
 }
 

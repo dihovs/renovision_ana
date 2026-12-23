@@ -5,6 +5,7 @@ import { isSignedIn, signIn, signOut, verifyPassword } from "@/lib/adminAuth";
 import {
   LEAD_STATUSES,
   markLeadOpened,
+  setLeadSpam,
   updateLeadNotes,
   updateLeadStatus,
   type LeadStatus,
@@ -44,6 +45,12 @@ export async function setStatusAction(id: string, status: string): Promise<void>
     throw new Error(`Unknown status: ${status}`);
   }
   await updateLeadStatus(id, status as LeadStatus);
+  revalidatePath("/admin");
+}
+
+export async function setSpamAction(id: string, spam: boolean): Promise<void> {
+  await requireSession();
+  await setLeadSpam(id, spam === true);
   revalidatePath("/admin");
 }
 

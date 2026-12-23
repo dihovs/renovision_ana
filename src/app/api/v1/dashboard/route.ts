@@ -118,7 +118,8 @@ export async function GET() {
         client
           .from("leads")
           .select("id", { count: "exact", head: true })
-          .is("opened_at", null),
+          .is("opened_at", null)
+          .not("source", "like", "spam:%"),
       ]);
       unreadMessages = messages.count ?? 0;
       unseenCalls = calls.count ?? 0;

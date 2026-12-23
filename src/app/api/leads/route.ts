@@ -5,6 +5,9 @@ import { isConfigured as isLeadStoreConfigured, saveLead, uploadLeadPhotos } fro
 import { sanitizeBrief, type ProjectBrief } from "@/lib/projectBrief";
 import { sanitizeLeadSource } from "@/lib/attribution";
 import { formatReference } from "@/lib/leads/reference";
+import { assessLead, heldNote, toSpamSource } from "@/lib/leads/spam";
+import { isEmailReused } from "@/lib/leads/spamHistory";
+import { tooManyLeads } from "@/lib/chatRateLimit";
 import {
   LEADS_NOTIFY_EMAIL,
   SITE_ADDRESS,
@@ -70,7 +73,32 @@ type LeadPayload = {
    *  was declared, a bot-POSTed `source` rode the body spread below straight
    *  into the pipeline UI. */
   source?: string;
+  /** The contact form's hidden field. Always empty from a person. */
+  extraDetails?: unknown;
+  /** Seconds between the contact form appearing and being sent. */
+  secondsOnForm?: unknown;
 };
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Same rules the forms enforce, for requests that never went through one. */
+function text(value: unknown, max: number): string {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+/** True only when the browser names some OTHER site as the sender. A missing
+ *  or "null" Origin (redirects, privacy tools) is not held against anyone. */
+function isForeignOrigin(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (!origin || origin === "null" || !host) return false;
+  try {
+    const bare = (h: string) => h.toLowerCase().replace(/^www\./, "");
+    return bare(new URL(origin).host) !== bare(host);
+  } catch {
+    return true;
+  }
+}
 
 /** The only values the contact form's "I am the…" select can send. Anything
  *  else is dropped rather than stored: these render in the admin and in the
@@ -383,17 +411,44 @@ function renderCustomerConfirmationHtml(lead: LeadPayload, reference: string | n
 }
 
 export async function POST(request: Request) {
-  const body = (await request.json()) as Partial<LeadPayload>;
+  const body = (await request.json().catch(() => null)) as Partial<LeadPayload> | null;
+  const name = text(body?.name, 200);
+  const phone = text(body?.phone, 40);
+  const email = text(body?.email, 200);
 
-  if (!body.name || !body.phone || !body.email) {
+  if (!body || !name || !phone || !EMAIL.test(email)) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
   }
 
+  const message = text(body.message, 5000) || undefined;
+  const source = sanitizeLeadSource(body.source);
+
+  // Held leads are stored under Spam on /admin/leads and go no further: no
+  // email or alert to the owner, no confirmation to an address that may belong
+  // to someone who never wrote to us. The sender sees the usual thank-you, so
+  // a script learns nothing and a wrongly held customer is not turned away.
+  const [emailReused, tooMany] = await Promise.all([
+    isEmailReused(email, name),
+    tooManyLeads(request),
+  ]);
+  const verdict = assessLead({
+    name,
+    phone,
+    email,
+    message,
+    trap: body.extraDetails,
+    secondsOnForm: body.secondsOnForm,
+    foreignOrigin: isForeignOrigin(request),
+    emailReused,
+    tooMany,
+  });
+
   const lead = {
     ...body,
-    name: body.name,
-    phone: body.phone,
-    email: body.email,
+    name,
+    phone,
+    email,
+    message,
     // Re-validated at the boundary. The brief was written by the model and
     // relayed through the browser, so by the time it arrives here it is
     // untrusted input like any other field in this payload.
@@ -409,7 +464,8 @@ export async function POST(request: Request) {
     // Explicit override, not a spread passenger: `...body` above would carry
     // any string a bot chose into the pipeline UI. The gate returns undefined
     // for anything off-grammar, which saveLead stores as plain "website".
-    source: sanitizeLeadSource(body.source),
+    source: verdict.spam ? toSpamSource(source) : source,
+    notes: verdict.spam ? heldNote(verdict.reasons, message) : undefined,
     receivedAt: new Date().toISOString(),
   };
 
@@ -418,6 +474,7 @@ export async function POST(request: Request) {
   // logs, on a retention schedule we don't control and can't purge on request.
   const leadId = randomUUID();
   console.log("[lead captured]", { leadId, receivedAt: lead.receivedAt, locale: lead.locale });
+  if (verdict.spam) console.log("[lead held as spam]", { leadId, reasons: verdict.reasons });
 
   // The local-file append that used to sit here was dead code in production:
   // the deployment bundle is read-only, so it threw on every invocation and was
@@ -455,6 +512,12 @@ export async function POST(request: Request) {
     } catch (err) {
       console.error("Failed to store lead:", { leadId, err });
     }
+  }
+
+  // Safely stored under Spam, so it stops here. If storage failed, fall through:
+  // the owner email is then the only record, and a held lead is never lost.
+  if (verdict.spam && recorded) {
+    return NextResponse.json({ ok: true, leadId, reference });
   }
 
   // Customer photos, attached to the OWNER email only. They were previously
@@ -495,7 +558,7 @@ export async function POST(request: Request) {
         replyTo: lead.email,
         // The prefix is for the phone's lock screen: subjects survive
         // truncation left-to-right, so URGENT has to come first.
-        subject: `${lead.isEmergency ? "🚨 URGENT — " : ""}New lead: ${lead.name}`,
+        subject: `${verdict.spam ? "[Possible spam] " : ""}${lead.isEmergency ? "🚨 URGENT — " : ""}New lead: ${lead.name}`,
         html: renderLeadEmailHtml(lead),
         ...(photoAttachments.length > 0 ? { attachments: photoAttachments } : {}),
       });
@@ -509,7 +572,9 @@ export async function POST(request: Request) {
     }
 
     // 2. Personal confirmation to the customer, from Artush, in their language.
-    try {
+    // Never to a possible spammer: the address may be a stranger's, and mailing
+    // strangers is how a business domain ends up in junk folders.
+    if (!verdict.spam) try {
       const fr = lead.locale === "fr";
       const { error } = await resend.emails.send({
         from: `Artush from ${SITE_NAME} <${fromDomain}>`,

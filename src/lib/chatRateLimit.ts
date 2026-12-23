@@ -153,6 +153,17 @@ export async function recordEstimate(request: Request): Promise<void> {
   }
 }
 
+/** More enquiries from one visitor in a day than any customer sends. Counts
+ *  this one. The caller holds the lead as spam rather than refusing it. */
+export async function tooManyLeads(request: Request): Promise<boolean> {
+  try {
+    const wait = await hit(`lead:${visitorId(request)}`, 10);
+    return Boolean(wait && wait > 0);
+  } catch {
+    return false;
+  }
+}
+
 /** Caps email unlocks so the form can't be used to flood the leads table. */
 export async function allowUnlock(request: Request): Promise<boolean> {
   try {
