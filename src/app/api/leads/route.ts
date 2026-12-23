@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
-import { Resend } from "resend";
-import { isConfigured as isLeadStoreConfigured, saveLead, uploadLeadPhotos } from "@/lib/leadStore";
+import { demoMail } from "@/lib/demoEstimate";
+
 import { sanitizeBrief, type ProjectBrief } from "@/lib/projectBrief";
 import { ownerRiskNote } from "@/lib/estimator/risk";
 import { sanitizeLeadSource } from "@/lib/attribution";
 import { formatReference } from "@/lib/leads/reference";
 import { NO_NAME, assessLead, heldNote, toSpamSource } from "@/lib/leads/spam";
-import { isEmailReused } from "@/lib/leads/spamHistory";
-import { tooManyLeads, unlockTokenFor, visitorId } from "@/lib/chatRateLimit";
+
+
 import { buildCustomerBreakdown, renderBreakdownHtml, type CustomerBreakdown } from "@/lib/estimator/breakdown";
 import { readBreakdownToken } from "@/lib/estimator/breakdownToken";
 import {
@@ -19,6 +19,24 @@ import {
   SITE_PHONE,
   SITE_URL,
 } from "@/lib/constants";
+
+// TEMPORARY demo branch, never merge: nothing is stored and nothing is emailed.
+const isLeadStoreConfigured = true;
+const saveLead = async (lead: Record<string, unknown>) => ({ id: `demo-${Object.keys(lead).length}`, reference: "123456" });
+const uploadLeadPhotos = async (p: string[]) => p.slice(0, 0);
+const isEmailReused = async (email: string, name: string) => email === name;
+const tooManyLeads = async (request: Request) => !request;
+const visitorId = (request: Request) => request.method;
+const unlockTokenFor = (visitor: string) => `demo-${visitor}`;
+class Resend {
+  constructor(readonly key: string) {}
+  emails = {
+    send: async (mail: { to: string; subject: string; html: string; from: string; replyTo?: string; attachments?: unknown }) => {
+      demoMail.push(mail);
+      return { error: null as { message: string } | null };
+    },
+  };
+}
 
 /** Photos attached to the owner notification. See the build site below. */
 const MAX_PHOTOS = 4;
@@ -467,6 +485,8 @@ function renderCustomerEmailHtml(
 }
 
 export async function POST(request: Request) {
+  process.env.RATE_LIMIT_SECRET ??= "demo";
+  process.env.RESEND_API_KEY ??= "demo";
   const body = (await request.json().catch(() => null)) as Partial<LeadPayload> | null;
   const locale = body?.locale === "fr" ? "fr" : "en";
   const purpose: LeadPayload["purpose"] = body?.purpose === "breakdown" ? "breakdown" : undefined;
