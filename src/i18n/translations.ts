@@ -123,7 +123,7 @@ const en: Record<string, unknown> & {
     photo: Record<"question", string>;
     estimate: Record<"intro" | "disclaimer", string>;
     breakdown: Record<
-      "offer" | "button" | "intro" | "name" | "phone" | "submit" | "back" | "success" | "notSent" | "failed",
+      "offer" | "button" | "intro" | "name" | "phone" | "submit" | "back" | "success" | "failed",
       string
     >;
     leadCapture: Record<
@@ -475,7 +475,6 @@ const en: Record<string, unknown> & {
       back: "Back",
       success:
         "Done! Your line by line estimate is on its way to your email. If you don't see it in a few minutes, check your junk folder. Any questions about it? Ask me here.",
-      notSent: `We have your request, but the email didn't go out. We'll follow up by email, or you can call us at ${SITE_PHONE}.`,
       failed: `Sorry, we couldn't send your estimate just now. Please try again, or call us at ${SITE_PHONE}.`,
     },
     leadCapture: {
@@ -830,7 +829,6 @@ const fr: typeof en = {
       back: "Retour",
       success:
         "C'est fait! Votre estimation ligne par ligne s'en vient par courriel. Si vous ne la voyez pas d'ici quelques minutes, vérifiez vos courriels indésirables. Des questions? Posez-les ici.",
-      notSent: `Nous avons votre demande, mais le courriel n'est pas parti. Nous ferons un suivi par courriel, ou vous pouvez nous appeler au ${SITE_PHONE}.`,
       failed: `Désolé, nous n'avons pas pu envoyer votre estimation. Réessayez, ou appelez-nous au ${SITE_PHONE}.`,
     },
     leadCapture: {
