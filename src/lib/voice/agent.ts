@@ -204,7 +204,7 @@ function toMessages(turns: CallTurn[]): Anthropic.MessageParam[] {
 
 export type AgentReply = { text: string; model: string };
 
-function systemBlock(locale: "fr" | "en"): Anthropic.TextBlockParam[] {
+export function systemBlock(locale: "fr" | "en"): Anthropic.TextBlockParam[] {
   return [
     {
       type: "text",
@@ -375,7 +375,7 @@ export async function sendEstimateLink(
 }
 
 /** The one tool the customer-facing call is ever given. */
-const CUSTOMER_TOOLS: Anthropic.Tool[] = [
+export const CUSTOMER_TOOLS: Anthropic.Tool[] = [
   {
     name: "send_estimate_link",
     description:
