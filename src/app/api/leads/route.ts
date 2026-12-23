@@ -469,7 +469,7 @@ function renderCustomerEmailHtml(
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as Partial<LeadPayload> | null;
   const locale = body?.locale === "fr" ? "fr" : "en";
-  const purpose = body?.purpose === "breakdown" ? "breakdown" : undefined;
+  const purpose: LeadPayload["purpose"] = body?.purpose === "breakdown" ? "breakdown" : undefined;
   const signed = readBreakdownToken(body?.breakdownToken);
   const breakdown = signed && buildCustomerBreakdown(signed, locale);
   // An email alone is enough only for a breakdown we really priced.
