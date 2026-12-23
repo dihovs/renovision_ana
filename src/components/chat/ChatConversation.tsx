@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import LeadCaptureForm from "./LeadCaptureForm";
+import LeadCaptureForm, { type ContactDetails } from "./LeadCaptureForm";
 import EmailGateForm from "./EmailGateForm";
 import HandymanCalculator, { type TripFeeOutcome } from "./HandymanCalculator";
 import { ChatMessage } from "./chatLogic";
@@ -57,6 +57,9 @@ type EstimateDetails = {
   /** How the job's unknowns moved the range. Absent on handyman estimates. */
   risk?: RiskAssessment;
   riskNote?: string | null;
+  /** Our signed copy of this estimate, for the line by line email. Absent on
+   *  handyman estimates, whose lines are already on screen. */
+  breakdownToken?: string | null;
 };
 
 /** Server-side cap; mirrored here so the request is trimmed before it is sent. */
@@ -93,7 +96,13 @@ function selectPhotosToSend(all: string[]): string[] {
   return kept.reverse();
 }
 
-type UiStep = "chat" | "leadCapture" | "emailGate" | "done";
+type LeadFormData = ContactDetails & {
+  address?: string;
+  marketingConsent: boolean;
+  consent?: { grantedAt: string; wording: string; locale: string; source: string };
+};
+
+type UiStep = "chat" | "leadCapture" | "breakdown" | "emailGate" | "done";
 
 type ChatStreamEvent =
   | { type: "text"; text: string }
@@ -179,6 +188,10 @@ export default function ChatConversation({
   const [brief, setBrief] = useState<ProjectBrief | null>(null);
   const [inputValue, setInputValue] = useState("");
   const [leadSubmitted, setLeadSubmitted] = useState(false);
+  /** Typed in either form, so the second one doesn't ask again. */
+  const [contact, setContact] = useState<ContactDetails | null>(null);
+  /** The estimate already emailed. A new price can be asked for again. */
+  const [emailedToken, setEmailedToken] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   // Set once the visitor has given an email after their free estimates (see
   // src/lib/chatRateLimit.ts). Kept in localStorage so a reload doesn't ask again.
@@ -310,14 +323,18 @@ export default function ChatConversation({
     await streamHistory(history, unlockToken);
   }
 
-  /** After the email step: send the message that was waiting, as it was. */
-  async function handleUnlocked(token: string) {
+  function rememberUnlock(token: string) {
     setUnlockToken(token);
     try {
       window.localStorage.setItem(UNLOCK_STORAGE_KEY, token);
     } catch {
       // Not fatal; the token still works for this visit.
     }
+  }
+
+  /** After the email step: send the message that was waiting, as it was. */
+  async function handleUnlocked(token: string) {
+    rememberUnlock(token);
     setStep("chat");
     pushAssistant(locale === "fr" ? "Merci! On continue." : "Thanks! Let's keep going.");
     const pending = pendingHistoryRef.current;
@@ -354,6 +371,7 @@ export default function ChatConversation({
             pushAssistant(`${t.chat.estimate.intro} ${event.low} – ${event.high}`);
             if (event.riskNote) pushAssistant(event.riskNote);
             pushAssistant(t.chat.estimate.disclaimer);
+            if (event.breakdownToken) pushAssistant(t.chat.breakdown.offer);
             pushAssistant(t.chat.leadCapture.questionsPrompt);
             // Keep the chat open so the customer can ask questions. The form is
             // opened later — either by the collect_contact tool once they're
@@ -416,24 +434,20 @@ export default function ChatConversation({
     sendToAI(text);
   }
 
-  async function handleLeadSubmit(data: {
-    name: string;
-    phone: string;
-    email: string;
-    address?: string;
-    marketingConsent: boolean;
-    consent?: { grantedAt: string; wording: string; locale: string; source: string };
-  }) {
+  /** Send what they typed, with everything the chat learned about the job. */
+  function postLead(data: LeadFormData, purpose?: "breakdown") {
     // Which campaign this session landed from, if any. Omitted entirely when
     // nothing was captured so the server keeps its "website" default — the
     // pipeline's baseline value must stay what it has always been.
     const leadSource = leadSourceFor("chat");
 
-    const res = await fetch("/api/leads", {
+    return fetch("/api/leads", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         ...data,
+        purpose,
+        breakdownToken: estimate?.breakdownToken,
         ...(leadSource ? { source: leadSource } : {}),
         locale,
         scopeSummary: estimate?.scopeSummary,
@@ -468,6 +482,36 @@ export default function ChatConversation({
         exclusions: estimate?.exclusions,
       }),
     });
+  }
+
+  /** The line by line estimate, by email. The chat stays open afterwards. */
+  async function handleBreakdownSubmit(data: LeadFormData) {
+    const token = estimate?.breakdownToken ?? null;
+    const res = await postLead(data, "breakdown");
+    if (!res.ok) {
+      pushAssistant(t.chat.breakdown.failed);
+      return;
+    }
+    const saved = (await res.json().catch(() => null)) as {
+      reference?: string | null;
+      breakdownSent?: boolean;
+      unlockToken?: string;
+    } | null;
+
+    setContact({ name: data.name, phone: data.phone, email: data.email });
+    setEmailedToken(token);
+    if (saved?.unlockToken) rememberUnlock(saved.unlockToken);
+    // Without repeating the address: everything in the chat goes to the AI with
+    // the next message, and it has no use for a customer's email.
+    pushAssistant(saved?.breakdownSent ? t.chat.breakdown.success : t.chat.breakdown.notSent);
+    if (saved?.reference) {
+      pushAssistant(t.chat.leadCapture.reference.replace("{ref}", formatReference(saved.reference)));
+    }
+    setStep("chat");
+  }
+
+  async function handleLeadSubmit(data: LeadFormData) {
+    const res = await postLead(data);
 
     // Only claim success when the lead actually reached someone. Telling a
     // customer we'll be in touch when nothing was recorded is worse than
@@ -496,6 +540,15 @@ export default function ChatConversation({
   function handleSkipLead() {
     setStep("done");
   }
+
+  // Offered until this estimate has been emailed, or a visit is booked (whose
+  // confirmation carries it). Still there after "Maybe later" to a visit.
+  const offerBreakdown =
+    Boolean(estimate?.breakdownToken) &&
+    estimate?.breakdownToken !== emailedToken &&
+    !leadSubmitted &&
+    (step === "chat" || step === "done");
+  const offerVisit = Boolean(estimate) && step === "chat" && !leadSubmitted;
 
   return (
     <div className={SHELL_CLASS[variant]}>
@@ -598,25 +651,48 @@ export default function ChatConversation({
 
       {step === "emailGate" ? (
         <EmailGateForm onUnlocked={handleUnlocked} />
+      ) : step === "breakdown" ? (
+        <LeadCaptureForm
+          key="breakdown"
+          purpose="breakdown"
+          initial={contact}
+          onSubmit={handleBreakdownSubmit}
+          onSkip={() => setStep("chat")}
+        />
       ) : step === "leadCapture" && !leadSubmitted ? (
         <LeadCaptureForm
+          key="visit"
+          initial={contact}
           leadSource={leadSourceFor("chat")}
           onSubmit={handleLeadSubmit}
           onSkip={handleSkipLead}
         />
       ) : (
         <div className="relative border-t border-black/10 bg-white">
-          {/* Once an estimate exists, offer the details form as an
-              explicit next step — but keep the chat input below it so the
-              customer can still ask questions first. */}
-          {estimate && step === "chat" && !leadSubmitted && (
-            <button
-              type="button"
-              onClick={() => setStep("leadCapture")}
-              className="w-full cursor-pointer bg-brand-green px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-brand-green-dark"
-            >
-              {t.chat.leadCapture.getDetails}
-            </button>
+          {/* Once an estimate exists, offer the line by line email and the
+              visit as explicit next steps — but keep the chat input below
+              them so the customer can still ask questions first. */}
+          {(offerBreakdown || offerVisit) && (
+            <div className="flex">
+              {offerBreakdown && (
+                <button
+                  type="button"
+                  onClick={() => setStep("breakdown")}
+                  className="flex-1 cursor-pointer bg-brand-blue px-3 py-2.5 text-sm font-bold leading-snug text-white transition-colors hover:bg-brand-blue-dark"
+                >
+                  {t.chat.breakdown.button}
+                </button>
+              )}
+              {offerVisit && (
+                <button
+                  type="button"
+                  onClick={() => setStep("leadCapture")}
+                  className="flex-1 cursor-pointer bg-brand-green px-3 py-2.5 text-sm font-bold leading-snug text-white transition-colors hover:bg-brand-green-dark"
+                >
+                  {t.chat.leadCapture.getDetails}
+                </button>
+              )}
+            </div>
           )}
           {/* Persistent, model-independent nudge to attach a photo — shown
               while gathering scope, before an estimate exists. */}

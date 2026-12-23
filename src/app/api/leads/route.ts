@@ -6,9 +6,11 @@ import { sanitizeBrief, type ProjectBrief } from "@/lib/projectBrief";
 import { ownerRiskNote } from "@/lib/estimator/risk";
 import { sanitizeLeadSource } from "@/lib/attribution";
 import { formatReference } from "@/lib/leads/reference";
-import { assessLead, heldNote, toSpamSource } from "@/lib/leads/spam";
+import { NO_NAME, assessLead, heldNote, toSpamSource } from "@/lib/leads/spam";
 import { isEmailReused } from "@/lib/leads/spamHistory";
-import { tooManyLeads } from "@/lib/chatRateLimit";
+import { tooManyLeads, unlockTokenFor, visitorId } from "@/lib/chatRateLimit";
+import { buildCustomerBreakdown, renderBreakdownHtml, type CustomerBreakdown } from "@/lib/estimator/breakdown";
+import { readBreakdownToken } from "@/lib/estimator/breakdownToken";
 import {
   LEADS_NOTIFY_EMAIL,
   SITE_ADDRESS,
@@ -31,6 +33,12 @@ type EstimateLine = {
 };
 
 type LeadPayload = {
+  /** "breakdown" when they asked only for the line by line estimate by email.
+   *  An email is then enough: name and phone are optional. */
+  purpose?: "breakdown";
+  /** The estimate as this server priced and signed it. The only thing the
+   *  customer's breakdown is ever built from — see breakdownToken.ts. */
+  breakdownToken?: unknown;
   name: string;
   phone: string;
   email: string;
@@ -129,7 +137,10 @@ const HEARD_ABOUT_LABELS: Record<string, string> = {
 
 const SECTION_H = "color:#2b5c9e;margin:20px 0 6px;font-size:14px;";
 
-function renderLeadEmailHtml(lead: LeadPayload & { receivedAt: string }): string {
+function renderLeadEmailHtml(
+  lead: LeadPayload & { receivedAt: string },
+  breakdownSent: CustomerBreakdown | null,
+): string {
   // 1. Contact.
   // Record the evidence, not just the answer — the exact wording shown, when,
   // and in which language. Until leads are stored in a database this email is
@@ -148,7 +159,7 @@ function renderLeadEmailHtml(lead: LeadPayload & { receivedAt: string }): string
   const contact = `
     <table cellpadding="0" cellspacing="0" style="font-size:14px;">
       <tr><td style="padding:4px 12px 4px 0;color:#666;">Name</td><td><strong>${escapeHtml(lead.name)}</strong></td></tr>
-      <tr><td style="padding:4px 12px 4px 0;color:#666;">Phone</td><td><a href="tel:${escapeHtml(lead.phone)}">${escapeHtml(lead.phone)}</a></td></tr>
+      <tr><td style="padding:4px 12px 4px 0;color:#666;">Phone</td><td>${lead.phone ? `<a href="tel:${escapeHtml(lead.phone)}">${escapeHtml(lead.phone)}</a>` : "not given"}</td></tr>
       <tr><td style="padding:4px 12px 4px 0;color:#666;">Email</td><td><a href="mailto:${escapeHtml(lead.email)}">${escapeHtml(lead.email)}</a></td></tr>
       ${lead.address ? `<tr><td style="padding:4px 12px 4px 0;color:#666;">Address</td><td>${escapeHtml(lead.address)}</td></tr>` : ""}
       ${lead.contactRole ? `<tr><td style="padding:4px 12px 4px 0;color:#666;">Role</td><td>${escapeHtml(CONTACT_ROLE_LABELS[lead.contactRole] ?? lead.contactRole)}</td></tr>` : ""}
@@ -164,6 +175,15 @@ function renderLeadEmailHtml(lead: LeadPayload & { receivedAt: string }): string
          🚨 The customer marked this as an EMERGENCY — call before reading further.
        </div>`
     : "";
+
+  // Said first because it changes the call: they want the detail, and have not
+  // asked for a visit yet.
+  const breakdownBanner =
+    lead.purpose === "breakdown"
+      ? `<div style="background:#eaf1fb;border:1px solid #c9dcf3;border-radius:8px;padding:10px 14px;margin:0 0 14px;font-size:14px;color:#1f4677;">
+         <strong>They asked for the line by line estimate by email.</strong> They haven't asked for a visit yet.
+       </div>`
+      : "";
 
   // 2. What the customer saw — the range and the scope summary, exactly as the
   // widget presented it, so you know what was promised on screen.
@@ -181,6 +201,7 @@ function renderLeadEmailHtml(lead: LeadPayload & { receivedAt: string }): string
         <div style="font-size:20px;font-weight:bold;color:#1f4677;">${range}</div>
         <div style="font-size:12px;color:#666;margin-top:2px;">Preliminary range shown in the chat (pre-tax)</div>
         ${riskNote ? `<div style="font-size:13px;color:#2b2b2b;margin-top:8px;">${escapeHtml(calculated + riskNote)}</div>` : ""}
+        ${breakdownSent ? `<div style="font-size:13px;color:#2b2b2b;margin-top:8px;">Their breakdown email ends at ${escapeHtml(breakdownSent.beforeTax)} before taxes, ${escapeHtml(breakdownSent.total)} with taxes (the middle of the range).</div>` : ""}
         ${lead.scopeSummary ? `<div style="font-size:13px;color:#2b2b2b;margin-top:8px;">${escapeHtml(lead.scopeSummary)}</div>` : ""}
       </div>`;
   }
@@ -284,6 +305,7 @@ function renderLeadEmailHtml(lead: LeadPayload & { receivedAt: string }): string
     <div style="font-family:Arial,sans-serif;font-size:14px;color:#2b2b2b;max-width:560px;">
       <h2 style="color:#2b5c9e;margin:0 0 12px;">New lead from ${escapeHtml(SITE_NAME)}</h2>
       ${emergencyBanner}
+      ${breakdownBanner}
       ${contact}
       ${briefHtml}
       ${customerView}
@@ -304,10 +326,18 @@ function escapeHtml(value: string): string {
 
 // The confirmation the CUSTOMER receives — a warm, personal note from Artush,
 // branded with the logo and company footer, in the language they used in chat.
-// Deliberately does NOT include the internal breakdown or labour hours.
-function renderCustomerConfirmationHtml(lead: LeadPayload, reference: string | null): string {
+//
+// Carries the line by line estimate when there is a signed one, whether they
+// asked for just that or booked a visit. Labour hours stay internal.
+function renderCustomerEmailHtml(
+  lead: LeadPayload,
+  reference: string | null,
+  breakdown: CustomerBreakdown | null,
+): string {
   const fr = lead.locale === "fr";
-  const firstName = escapeHtml(lead.name.trim().split(/\s+/)[0] || lead.name.trim());
+  const onlyBreakdown = lead.purpose === "breakdown";
+  const firstName =
+    lead.name === NO_NAME[fr ? "fr" : "en"] ? "" : ` ${escapeHtml(lead.name.trim().split(/\s+/)[0])}`;
   const range =
     lead.estimateLow && lead.estimateHigh
       ? `${escapeHtml(lead.estimateLow)} – ${escapeHtml(lead.estimateHigh)}`
@@ -326,9 +356,10 @@ function renderCustomerConfirmationHtml(lead: LeadPayload, reference: string | n
 
   const t = fr
     ? {
-        greeting: `Bonjour ${firstName},`,
-        intro:
-          "Merci d'avoir communiqué avec Renovision AnA. Je tenais à vous confirmer personnellement que nous avons bien reçu votre demande et qu'un membre de notre équipe communiquera avec vous très bientôt.",
+        greeting: `Bonjour${firstName},`,
+        intro: onlyBreakdown
+          ? "Voici votre estimation ligne par ligne, comme demandé, pour que vous puissiez voir où va l'argent."
+          : "Merci d'avoir communiqué avec Renovision AnA. Je tenais à vous confirmer personnellement que nous avons bien reçu votre demande et qu'un membre de notre équipe communiquera avec vous très bientôt.",
         summaryHeading: "Voici un résumé de ce dont nous avons discuté :",
         needLabel: "Votre besoin",
         estimateLabel: "Estimation préliminaire",
@@ -341,16 +372,20 @@ function renderCustomerConfirmationHtml(lead: LeadPayload, reference: string | n
         durationSuffix: (d: number) => `environ ${d} jour${d > 1 ? "s" : ""} ouvrable${d > 1 ? "s" : ""} de travail`,
         durationNote:
           "une estimation seulement — les échéanciers de rénovation peuvent varier selon ce qu'on découvre une fois les travaux commencés.",
-        outro: reference
+        outro: onlyBreakdown
+          ? `Vous voulez le prix exact? Répondez à ce courriel ou appelez-nous au ${SITE_PHONE} pour réserver votre visite gratuite.${reference ? ` Votre numéro de référence est le <strong>${escapeHtml(formatReference(reference))}</strong>.` : ""}`
+          : reference
           ? `Nous ferons un suivi sous peu. Votre numéro de référence est le <strong>${escapeHtml(formatReference(reference))}</strong> — si vous nous appelez au ${SITE_PHONE} pour un suivi, donnez simplement ce numéro et nous retrouverons votre dossier tout de suite.`
           : `Nous ferons un suivi sous peu. Si quelque chose est urgent entre-temps, n'hésitez pas à nous appeler au ${SITE_PHONE}.`,
+        why: "Vous recevez ce courriel parce que cette adresse a été entrée dans l'estimateur de renovisionana.ca pour recevoir ce détail.",
         signoff: "Cordialement,",
         title: "Président, Renovision AnA",
       }
     : {
-        greeting: `Hi ${firstName},`,
-        intro:
-          "Thank you for reaching out to Renovision AnA. I wanted to personally let you know that we've received your request and a member of our team will contact you very soon.",
+        greeting: `Hi${firstName},`,
+        intro: onlyBreakdown
+          ? "Here is your line by line estimate, as you asked, so you can see where the money goes."
+          : "Thank you for reaching out to Renovision AnA. I wanted to personally let you know that we've received your request and a member of our team will contact you very soon.",
         summaryHeading: "Here's a quick summary of what we discussed:",
         needLabel: "What you need",
         estimateLabel: "Preliminary estimate",
@@ -363,9 +398,12 @@ function renderCustomerConfirmationHtml(lead: LeadPayload, reference: string | n
         durationSuffix: (d: number) => `about ${d} working day${d > 1 ? "s" : ""}`,
         durationNote:
           "an estimate only — renovation timelines can shift depending on what we find once work is underway.",
-        outro: reference
+        outro: onlyBreakdown
+          ? `Want the exact price? Reply to this email or call us at ${SITE_PHONE} to book your free visit.${reference ? ` Your reference number is <strong>${escapeHtml(formatReference(reference))}</strong>.` : ""}`
+          : reference
           ? `We'll follow up shortly. Your reference number is <strong>${escapeHtml(formatReference(reference))}</strong> — if you call us at ${SITE_PHONE} to check on it, just give that number and we'll pull your file up right away.`
           : `We'll follow up shortly. If anything is urgent in the meantime, don't hesitate to call us at ${SITE_PHONE}.`,
+        why: "You're receiving this because this address was entered in the estimator on renovisionana.ca to get this breakdown.",
         signoff: "Warm regards,",
         title: "President, Renovision AnA",
       };
@@ -391,8 +429,10 @@ function renderCustomerConfirmationHtml(lead: LeadPayload, reference: string | n
       `<tr><td colspan="2" style="padding:8px 0 0;color:#555;font-size:13px;">${t.cleanupNote}</td></tr>`,
     );
   }
-  const summary =
-    summaryRows.length > 0
+  // The breakdown already holds the need, the range and the duration.
+  const summary = breakdown
+    ? renderBreakdownHtml(breakdown, fr ? "fr" : "en")
+    : summaryRows.length > 0
       ? `<p style="margin:16px 0 6px;">${t.summaryHeading}</p>
          <table cellpadding="0" cellspacing="0" style="font-size:14px;">${summaryRows.join("")}</table>`
       : "";
@@ -416,6 +456,7 @@ function renderCustomerConfirmationHtml(lead: LeadPayload, reference: string | n
     <p style="margin:0;">${t.signoff}</p>
     <p style="margin:2px 0 0;"><strong style="color:#2b5c9e;">Artush</strong><br><span style="color:#666;font-size:13px;">${t.title}</span></p>
     <div style="margin-top:26px;padding-top:14px;border-top:1px solid #e5e5e5;color:#999;font-size:12px;">
+      ${onlyBreakdown ? `<p style="margin:0 0 10px;">${t.why}</p>` : ""}
       <strong style="color:#2b5c9e;">${escapeHtml(SITE_NAME)}</strong><br>
       ${escapeHtml(addressLine)}<br>
       <a href="tel:${escapeHtml(SITE_PHONE)}" style="color:#2b5c9e;">${escapeHtml(SITE_PHONE)}</a> ·
@@ -427,11 +468,20 @@ function renderCustomerConfirmationHtml(lead: LeadPayload, reference: string | n
 
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as Partial<LeadPayload> | null;
-  const name = text(body?.name, 200);
+  const locale = body?.locale === "fr" ? "fr" : "en";
+  const purpose = body?.purpose === "breakdown" ? "breakdown" : undefined;
+  const signed = readBreakdownToken(body?.breakdownToken);
+  const breakdown = signed && buildCustomerBreakdown(signed, locale);
+  // An email alone is enough only for a breakdown we really priced.
+  if (purpose === "breakdown" && !breakdown) {
+    return NextResponse.json({ error: "breakdown_expired" }, { status: 400 });
+  }
+
+  const name = text(body?.name, 200) || (purpose === "breakdown" ? NO_NAME[locale] : "");
   const phone = text(body?.phone, 40);
   const email = text(body?.email, 200);
 
-  if (!body || !name || !phone || !EMAIL.test(email)) {
+  if (!body || !name || (!phone && purpose !== "breakdown") || !EMAIL.test(email)) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
   }
 
@@ -460,6 +510,7 @@ export async function POST(request: Request) {
 
   const lead = {
     ...body,
+    purpose,
     name,
     phone,
     email,
@@ -480,7 +531,15 @@ export async function POST(request: Request) {
     // any string a bot chose into the pipeline UI. The gate returns undefined
     // for anything off-grammar, which saveLead stores as plain "website".
     source: verdict.spam ? toSpamSource(source) : source,
-    notes: verdict.spam ? heldNote(verdict.reasons, message) : undefined,
+    notes:
+      [
+        verdict.spam ? heldNote(verdict.reasons, message) : "",
+        purpose === "breakdown"
+          ? `Asked for the line by line estimate by email${verdict.spam ? " (not sent)" : ""}. No visit booked yet.`
+          : "",
+      ]
+        .filter(Boolean)
+        .join("\n\n") || undefined,
     receivedAt: new Date().toISOString(),
   };
 
@@ -529,10 +588,21 @@ export async function POST(request: Request) {
     }
   }
 
+  // Whether the detail reached them, and the pass that spares a customer who has
+  // already given an email from being asked again after the free estimates.
+  const reply = (breakdownSent: boolean) => ({
+    ok: true,
+    leadId,
+    reference,
+    ...(purpose === "breakdown"
+      ? { breakdownSent, unlockToken: unlockTokenFor(visitorId(request)) }
+      : {}),
+  });
+
   // Safely stored under Spam, so it stops here. If storage failed, fall through:
   // the owner email is then the only record, and a held lead is never lost.
   if (verdict.spam && recorded) {
-    return NextResponse.json({ ok: true, leadId, reference });
+    return NextResponse.json(reply(true));
   }
 
   // Customer photos, attached to the OWNER email only. They were previously
@@ -556,6 +626,7 @@ export async function POST(request: Request) {
     })
     .filter((a): a is { filename: string; content: string } => a !== null);
 
+  let customerEmailSent = false;
   if (process.env.RESEND_API_KEY) {
     const resend = new Resend(process.env.RESEND_API_KEY);
     // Default to the verified renovisionana.ca domain so emails actually
@@ -573,8 +644,8 @@ export async function POST(request: Request) {
         replyTo: lead.email,
         // The prefix is for the phone's lock screen: subjects survive
         // truncation left-to-right, so URGENT has to come first.
-        subject: `${verdict.spam ? "[Possible spam] " : ""}${lead.isEmergency ? "🚨 URGENT — " : ""}New lead: ${lead.name}`,
-        html: renderLeadEmailHtml(lead),
+        subject: `${verdict.spam ? "[Possible spam] " : ""}${lead.isEmergency ? "🚨 URGENT — " : ""}New lead: ${lead.name}${purpose === "breakdown" ? " wants the line by line estimate" : ""}`,
+        html: renderLeadEmailHtml(lead, verdict.spam ? null : breakdown),
         ...(photoAttachments.length > 0 ? { attachments: photoAttachments } : {}),
       });
       if (error) console.error("Resend rejected the lead notification email:", { leadId, error });
@@ -595,15 +666,22 @@ export async function POST(request: Request) {
         from: `Artush from ${SITE_NAME} <${fromDomain}>`,
         to: lead.email,
         replyTo: LEADS_NOTIFY_EMAIL,
-        subject: fr
+        subject: purpose === "breakdown"
+          ? fr
+            ? "Votre estimation ligne par ligne — Renovision AnA"
+            : "Your line by line estimate — Renovision AnA"
+          : fr
           ? "Nous avons bien reçu votre demande — Renovision AnA"
           : "We've received your request — Renovision AnA",
-        html: renderCustomerConfirmationHtml(lead, reference),
+        html: renderCustomerEmailHtml(lead, reference, breakdown),
       });
       // Best-effort by design: the customer's own copy failing does not mean
       // the lead was lost, so it must not fail the request.
       if (error) console.error("Resend rejected the customer confirmation email:", { leadId, error });
-      else console.log("[customer confirmation sent]", { leadId });
+      else {
+        customerEmailSent = true;
+        console.log("[customer confirmation sent]", { leadId });
+      }
     } catch (err) {
       console.error("Failed to send customer confirmation email:", { leadId, err });
     }
@@ -621,5 +699,5 @@ export async function POST(request: Request) {
     );
   }
 
-  return NextResponse.json({ ok: true, leadId, reference });
+  return NextResponse.json(reply(customerEmailSent));
 }

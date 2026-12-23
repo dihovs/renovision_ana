@@ -10,11 +10,22 @@ import {
 } from "@/lib/leads/heardAbout";
 import { isValidEmail, isValidPhone } from "./chatLogic";
 
+/** What someone typed in one form, so the other doesn't ask for it again. */
+export type ContactDetails = { name: string; phone: string; email: string };
+
+/**
+ * One form, two uses. "visit" books the in-person visit and needs a way to call.
+ * "breakdown" emails the line by line estimate, so it needs only the email.
+ */
 export default function LeadCaptureForm({
+  purpose = "visit",
+  initial,
   leadSource,
   onSubmit,
   onSkip,
 }: {
+  purpose?: "visit" | "breakdown";
+  initial?: ContactDetails | null;
   /**
    * The attribution token the browser captured, or null. Passed in rather than
    * read here so the form stays a dumb renderer and the decision lives with the
@@ -46,17 +57,23 @@ export default function LeadCaptureForm({
   onSkip: () => void;
 }) {
   const { t, locale } = useLanguage();
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
+  const [name, setName] = useState(initial?.name ?? "");
+  const [phone, setPhone] = useState(initial?.phone ?? "");
+  const [email, setEmail] = useState(initial?.email ?? "");
   const [address, setAddress] = useState("");
   const [heardAbout, setHeardAbout] = useState("");
   const [marketingConsent, setMarketingConsent] = useState(false);
-  const askHeardAbout = shouldAskHeardAbout(leadSource);
+  const breakdown = purpose === "breakdown";
+  const askHeardAbout = !breakdown && shouldAskHeardAbout(leadSource);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const canSubmit = name.trim().length > 1 && isValidPhone(phone) && isValidEmail(email);
+  // A phone number is optional for a breakdown, but a half-typed one is a slip.
+  const canSubmit =
+    isValidEmail(email.trim()) &&
+    (breakdown
+      ? !phone.trim() || isValidPhone(phone)
+      : name.trim().length > 1 && isValidPhone(phone));
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -76,7 +93,7 @@ export default function LeadCaptureForm({
               grantedAt: new Date().toISOString(),
               wording: t.chat.leadCapture.consent,
               locale,
-              source: "chat-widget-lead-form",
+              source: breakdown ? "chat-widget-breakdown-form" : "chat-widget-lead-form",
             }
           : undefined,
       });
@@ -90,37 +107,49 @@ export default function LeadCaptureForm({
   const inputClass =
     "w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-base outline-none focus:border-brand-blue";
 
+  const emailInput = (
+    <input
+      type="email"
+      value={email}
+      onChange={(e) => setEmail(e.target.value)}
+      placeholder={t.chat.leadCapture.email}
+      aria-label={t.chat.leadCapture.email}
+      autoComplete="email"
+      className={inputClass}
+    />
+  );
+
   return (
     <form onSubmit={handleSubmit} className="space-y-2.5 border-t border-black/10 bg-brand-blue-light/40 p-3">
-      <p className="text-sm font-semibold text-charcoal">{t.chat.leadCapture.intro}</p>
+      <p className="text-sm font-semibold text-charcoal">
+        {breakdown ? t.chat.breakdown.intro : t.chat.leadCapture.intro}
+      </p>
+      {/* First when it is the only thing we need. */}
+      {breakdown && emailInput}
       <input
         type="text"
         value={name}
         onChange={(e) => setName(e.target.value)}
-        placeholder={t.chat.leadCapture.name}
+        placeholder={breakdown ? t.chat.breakdown.name : t.chat.leadCapture.name}
         className={inputClass}
       />
       <input
         type="tel"
         value={phone}
         onChange={(e) => setPhone(e.target.value)}
-        placeholder={t.chat.leadCapture.phone}
+        placeholder={breakdown ? t.chat.breakdown.phone : t.chat.leadCapture.phone}
         className={inputClass}
       />
-      <input
-        type="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        placeholder={t.chat.leadCapture.email}
-        className={inputClass}
-      />
-      <input
-        type="text"
-        value={address}
-        onChange={(e) => setAddress(e.target.value)}
-        placeholder={t.chat.leadCapture.address}
-        className={inputClass}
-      />
+      {!breakdown && emailInput}
+      {!breakdown && (
+        <input
+          type="text"
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
+          placeholder={t.chat.leadCapture.address}
+          className={inputClass}
+        />
+      )}
       {/* Asked only when attribution found nothing, and never required. It is
           the last input on a form somebody with a flooding basement is filling
           in — it must not be the reason they stop. */}
@@ -168,14 +197,14 @@ export default function LeadCaptureForm({
           disabled={!canSubmit || submitting}
           className="flex-1 cursor-pointer rounded-lg bg-brand-green px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-brand-green-dark disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {submitting ? "..." : t.chat.leadCapture.submit}
+          {submitting ? "..." : breakdown ? t.chat.breakdown.submit : t.chat.leadCapture.submit}
         </button>
         <button
           type="button"
           onClick={onSkip}
           className="cursor-pointer text-xs font-semibold text-charcoal/50 hover:text-charcoal"
         >
-          {t.chat.leadCapture.later}
+          {breakdown ? t.chat.breakdown.back : t.chat.leadCapture.later}
         </button>
       </div>
     </form>

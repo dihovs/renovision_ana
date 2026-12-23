@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { calculateEstimate, formatCents, formatCentsPrecise } from "@/lib/estimator/calculate";
 import type { ScopeLine } from "@/lib/estimator/types";
 import { assessRisk, customerRiskNote } from "@/lib/estimator/risk";
+import { createBreakdownToken } from "@/lib/estimator/breakdownToken";
 import { sanitizeBrief } from "@/lib/projectBrief";
 import { checkEstimatorGate, recordEstimate } from "@/lib/chatRateLimit";
 import { CHAT_TOOLS, HANDYMAN_CHAT_TOOLS, buildSystemPrompt, type ChatTrack } from "./chatTools";
@@ -140,6 +141,16 @@ export async function POST(request: Request) {
               const result = calculateEstimate(scope, risk.shiftPercent);
               if (result.lines.length > 0) await recordEstimate(request);
 
+              // Lets the customer ask for this estimate line by line, by email.
+              // Null, and never offered, when the site couldn't send it.
+              const breakdownToken = process.env.RESEND_API_KEY
+                ? createBreakdownToken({
+                    scope: result.lines.map((l) => ({ itemCode: l.itemCode, quantity: l.quantity })),
+                    risk,
+                    scopeSummary: typeof input.scopeSummary === "string" ? input.scopeSummary : "",
+                  })
+                : null;
+
               // The customer sees only the range; the itemized breakdown and
               // tax math ride along so the widget can forward them to the lead
               // email (so the owner sees exactly what the estimator calculated).
@@ -165,6 +176,7 @@ export async function POST(request: Request) {
                 totalLaborHours: result.totalLaborHours,
                 estimatedWorkDays: result.estimatedWorkDays,
                 exclusions: result.exclusions,
+                breakdownToken,
               });
 
               // Claude gets only a terse confirmation — not the dollar figures,

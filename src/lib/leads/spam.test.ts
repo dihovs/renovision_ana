@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  NO_NAME,
   assessLead,
+  couldBeSamePerson,
   fromSpamSource,
   heldNote,
   isImpossiblePhone,
@@ -104,5 +106,17 @@ describe("the stored marker", () => {
     const note = heldNote(["the name is a web address"], "hello there");
     expect(note).toContain("the name is a web address");
     expect(note).toContain("hello there");
+  });
+});
+
+describe("the same mailbox under two names", () => {
+  it("is one customer when a name was shortened, retyped or left out", () => {
+    expect(couldBeSamePerson("Marie", "Marie Tremblay")).toBe(true);
+    expect(couldBeSamePerson("marie  tremblay ", "Marie Tremblay")).toBe(true);
+    expect(couldBeSamePerson(NO_NAME.fr, "Marie Tremblay")).toBe(true);
+  });
+  it("is still suspicious when the names differ", () => {
+    expect(couldBeSamePerson("Marie", "John Smith")).toBe(false);
+    expect(couldBeSamePerson("Mar", "Marie")).toBe(false);
   });
 });

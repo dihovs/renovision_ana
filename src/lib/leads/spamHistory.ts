@@ -1,12 +1,7 @@
 import { db } from "@/lib/crm/db";
-import { isSpamSource } from "./spam";
+import { couldBeSamePerson, isSpamSource } from "./spam";
 
 const LOOKBACK_DAYS = 60;
-
-function sameName(a: string, b: string): boolean {
-  const tidy = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
-  return tidy(a) === tidy(b);
-}
 
 /**
  * Has this mailbox already sent something under a DIFFERENT name, or something
@@ -33,7 +28,7 @@ export async function isEmailReused(email: string, name: string): Promise<boolea
       return false;
     }
     return ((data ?? []) as { name: string; source: string | null }[]).some(
-      (row) => isSpamSource(row.source) || !sameName(row.name, name),
+      (row) => isSpamSource(row.source) || !couldBeSamePerson(row.name, name),
     );
   } catch (err) {
     console.warn("[lead-spam] history check threw; ignoring it:", err);

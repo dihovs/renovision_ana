@@ -72,6 +72,22 @@ export function isImpossiblePhone(phone: string): boolean {
   return /^\d{3}55501\d\d$/.test(digits);
 }
 
+/** Stored when someone left only an email, which the estimator allows. */
+export const NO_NAME = { en: "(email only)", fr: "(courriel seulement)" };
+
+/**
+ * Could these two names be one person? Yes when either is missing, or when one
+ * is the start of the other: "Marie" asking for her breakdown and "Marie
+ * Tremblay" booking the visit is a customer coming back, not a reused mailbox.
+ */
+export function couldBeSamePerson(a: string, b: string): boolean {
+  if (Object.values(NO_NAME).some((n) => n === a || n === b)) return true;
+  const [short, long] = [a, b]
+    .map((s) => `${s.trim().toLowerCase().replace(/\s+/g, " ")} `)
+    .sort((x, y) => x.length - y.length);
+  return long.startsWith(short);
+}
+
 export function looksLikeWebAddress(name: string): boolean {
   const value = name.trim();
   return URL_LIKE.test(value) || BARE_DOMAIN.test(value);

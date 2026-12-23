@@ -122,6 +122,10 @@ const en: Record<string, unknown> & {
     tier: Record<"question" | "standard" | "premium" | "luxury", string>;
     photo: Record<"question", string>;
     estimate: Record<"intro" | "disclaimer", string>;
+    breakdown: Record<
+      "offer" | "button" | "intro" | "name" | "phone" | "submit" | "back" | "success" | "notSent" | "failed",
+      string
+    >;
     leadCapture: Record<
       | "intro"
       | "questionsPrompt"
@@ -459,6 +463,20 @@ const en: Record<string, unknown> & {
       intro: "Based on what you've shared, here's a rough estimate range:",
       disclaimer:
         "This is an automated estimate before taxes, not a final quote. If you've described everything and we find no hidden problems on site, your final price should be close to it. We confirm the price after a visit, before any work starts.",
+    },
+    breakdown: {
+      offer:
+        "Want to see where the money goes? Tap below and we'll email you this estimate line by line, free. It's still an estimate, not a final quote.",
+      button: "Email me the line by line estimate",
+      intro: "Where should we send your line by line estimate?",
+      name: "Name (optional)",
+      phone: "Phone (optional, if you'd like a call)",
+      submit: "Send my estimate",
+      back: "Back",
+      success:
+        "Done! Your line by line estimate is on its way to your email. If you don't see it in a few minutes, check your junk folder. Any questions about it? Ask me here.",
+      notSent: `We have your request, but the email didn't go out. We'll follow up by email, or you can call us at ${SITE_PHONE}.`,
+      failed: `Sorry, we couldn't send your estimate just now. Please try again, or call us at ${SITE_PHONE}.`,
     },
     leadCapture: {
       questionsPrompt:
@@ -800,6 +818,20 @@ const fr: typeof en = {
       intro: "D'après ce que vous avez partagé, voici une fourchette d'estimation approximative :",
       disclaimer:
         "Il s'agit d'une estimation automatisée avant taxes, et non d'une soumission finale. Si vous avez tout décrit et que nous ne trouvons aucun problème caché sur place, votre prix final devrait s'en rapprocher. Nous confirmons le prix après une visite, avant le début des travaux.",
+    },
+    breakdown: {
+      offer:
+        "Vous voulez voir où va l'argent? Appuyez ci-dessous et nous vous enverrons cette estimation ligne par ligne par courriel, gratuitement. Cela reste une estimation, et non une soumission finale.",
+      button: "Recevoir l'estimation ligne par ligne",
+      intro: "Où devons-nous envoyer votre estimation ligne par ligne?",
+      name: "Nom (facultatif)",
+      phone: "Téléphone (facultatif, si vous voulez un appel)",
+      submit: "Envoyer mon estimation",
+      back: "Retour",
+      success:
+        "C'est fait! Votre estimation ligne par ligne s'en vient par courriel. Si vous ne la voyez pas d'ici quelques minutes, vérifiez vos courriels indésirables. Des questions? Posez-les ici.",
+      notSent: `Nous avons votre demande, mais le courriel n'est pas parti. Nous ferons un suivi par courriel, ou vous pouvez nous appeler au ${SITE_PHONE}.`,
+      failed: `Désolé, nous n'avons pas pu envoyer votre estimation. Réessayez, ou appelez-nous au ${SITE_PHONE}.`,
     },
     leadCapture: {
       questionsPrompt:

@@ -18,7 +18,7 @@ import { SITE_EMAIL, SITE_NAME, SITE_PHONE, SITE_PHONE_TEL } from "@/lib/constan
  * practice and names the regulator.
  */
 
-const LAST_UPDATED = "2026-08-01";
+const LAST_UPDATED = "2026-12-23";
 
 type Section = { heading: string; body: string[]; bullets?: string[] };
 
@@ -88,7 +88,7 @@ const copy: Record<"en" | "fr", PrivacyCopy> = {
           "Anthropic — powers the estimate chat and the phone assistant's replies. What you type or say is sent to their service to generate a response.",
           "Twilio — carries calls to and from our business line.",
           "ElevenLabs — runs the virtual assistant on the phone: it converts your speech to text and speaks the replies. Audio is processed as you speak and is not stored; only the transcript is kept.",
-          "Resend — sends the confirmation email to you and the notification email to us.",
+          "Resend — sends you the confirmation email, or the line by line estimate if you ask for it, and sends the notification email to us.",
           "Google — calculates travel distance from a postal code for handyman estimates.",
         ],
       },
@@ -206,7 +206,7 @@ const copy: Record<"en" | "fr", PrivacyCopy> = {
           "Anthropic — fait fonctionner le clavardage d'estimation et les réponses de l'assistante téléphonique. Ce que vous écrivez ou dites est transmis à leur service pour générer une réponse.",
           "Twilio — achemine les appels vers et depuis notre ligne d'affaires.",
           "ElevenLabs — fait fonctionner l'assistante virtuelle au téléphone : conversion de votre voix en texte et voix de l'assistante. L'audio est traité au fil de la conversation et n'est pas conservé; seule la transcription l'est.",
-          "Resend — envoie le courriel de confirmation que vous recevez et l'avis que nous recevons.",
+          "Resend — vous envoie le courriel de confirmation, ou votre estimation ligne par ligne si vous la demandez, et nous envoie l'avis.",
           "Google — calcule la distance de déplacement à partir d'un code postal pour les estimations de bricolage.",
         ],
       },

@@ -112,6 +112,11 @@ export function assessRisk(reported: unknown, hasPhoto: boolean): RiskAssessment
   return { shiftPercent: Math.min(MAX_SHIFT, score), factors };
 }
 
+/** What we can't confirm yet, as one readable list. */
+export function customerRiskReasons(factors: RiskFactor[], locale: Locale): string {
+  return factors.map((f) => FACTORS[f].customer[locale]).join("; ");
+}
+
 /** Why the range sits where it does, or null for an ordinary one. */
 export function customerRiskNote({ shiftPercent, factors }: RiskAssessment, locale: Locale): string | null {
   if (shiftPercent === 0) return null;
@@ -122,7 +127,7 @@ export function customerRiskNote({ shiftPercent, factors }: RiskAssessment, loca
       : "Your photos and clear answers let us start this range a little lower.";
   }
   const photo = factors.includes("no_photos");
-  const reasons = factors.map((f) => FACTORS[f].customer[locale]).join("; ");
+  const reasons = customerRiskReasons(factors, locale);
   return fr
     ? `Cette fourchette commence un peu plus haut, car nous ne pouvons pas encore confirmer : ${reasons}. Si vous pouvez nous en dire plus${photo ? " ou ajouter une photo" : ""}, nous la mettrons à jour.`
     : `This range starts a little higher because we can't confirm yet: ${reasons}. If you can tell us more${photo ? " or add a photo" : ""}, we'll update it.`;
