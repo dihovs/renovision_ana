@@ -489,10 +489,6 @@ export default function ChatConversation({
   async function handleBreakdownSubmit(data: LeadFormData) {
     const token = estimate?.breakdownToken ?? null;
     const res = await postLead(data, "breakdown");
-    if (!res.ok) {
-      pushAssistant(t.chat.breakdown.failed);
-      return;
-    }
     const saved = (await res.json().catch(() => null)) as {
       reference?: string | null;
       breakdownSent?: boolean;
@@ -500,12 +496,17 @@ export default function ChatConversation({
     } | null;
 
     setContact({ name: data.name, phone: data.phone, email: data.email });
-    setEmailedToken(token);
     if (saved?.unlockToken) rememberUnlock(saved.unlockToken);
+    // Never "it's on its way" unless it is. The form stays open to try again.
+    if (!saved?.breakdownSent) {
+      pushAssistant(t.chat.breakdown.failed);
+      return;
+    }
+    setEmailedToken(token);
     // Without repeating the address: everything in the chat goes to the AI with
     // the next message, and it has no use for a customer's email.
-    pushAssistant(saved?.breakdownSent ? t.chat.breakdown.success : t.chat.breakdown.notSent);
-    if (saved?.reference) {
+    pushAssistant(t.chat.breakdown.success);
+    if (saved.reference) {
       pushAssistant(t.chat.leadCapture.reference.replace("{ref}", formatReference(saved.reference)));
     }
     setStep("chat");
