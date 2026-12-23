@@ -64,8 +64,25 @@ async function runEst(client: Anthropic, cfg: Cfg, c: EstCase, photo: string | n
   // What the browser sends back each turn: plain text only, plus its own canned lines.
   const history: { role: "user" | "assistant"; content: string; image?: string }[] = [];
   let stop = false;
-  for (let i = 0; i < c.turns.length && !stop; i++) {
-    history.push({ role: "user", content: c.turns[i], ...(i === 0 && c.photo && photo ? { image: photo } : {}) });
+  let priced = false;
+  let nudges = 0;
+  const NUDGE = {
+    en: ["I don't know, whatever is standard. You have everything I know, please give me the estimate now.", "Yes, standard is fine. Just the estimate please.", "Yes. Estimate please."],
+    fr: ["Je ne sais pas, prenez ce qui est standard. Vous avez tout ce que je sais, donnez-moi l'estimation maintenant.", "Oui, standard c'est correct. Juste l'estimation s'il vous plaît.", "Oui. L'estimation s'il vous plaît."],
+  }[c.locale];
+  const queue = [...c.turns];
+  let afterQueued = false;
+  for (let i = 0; !stop; i++) {
+    if (priced && !afterQueued) {
+      afterQueued = true;
+      queue.length = 0;
+      queue.push(...(c.after ?? []));
+    }
+    if (queue.length === 0) {
+      if (priced || c.noEstimate || nudges >= NUDGE.length) break;
+      queue.push(NUDGE[nudges++]);
+    }
+    history.push({ role: "user", content: queue.shift()!, ...(i === 0 && c.photo && photo ? { image: photo } : {}) });
     let messages: Anthropic.MessageParam[] = history.map((h) => ({
       role: h.role,
       content: [
@@ -98,6 +115,7 @@ async function runEst(client: Anthropic, cfg: Cfg, c: EstCase, photo: string | n
             .filter((l): l is { itemCode: string; quantity: number } => typeof l.itemCode === "string" && typeof l.quantity === "number")
             .map((l) => ({ itemCode: l.itemCode, quantity: l.quantity }));
           const r = calculateEstimate(scope);
+          if (r.lines.length) priced = true;
           log.push(`  EST ${formatCents(r.lowCents)}-${formatCents(r.highCents)} mid ${formatCents(r.expectedCents)} :: ${scope.map((s) => `${s.itemCode}=${s.quantity}`).join(" ")}${r.unknownItemCodes.length ? " UNKNOWN " + r.unknownItemCodes.join(",") : ""}`);
           canned.push(`${est.estimate.intro} ${formatCents(r.lowCents)} – ${formatCents(r.highCents)}`, est.estimate.disclaimer, est.leadCapture.questionsPrompt);
           results.push({
@@ -120,6 +138,7 @@ async function runEst(client: Anthropic, cfg: Cfg, c: EstCase, photo: string | n
     if (reply) history.push({ role: "assistant", content: reply });
     for (const line of canned) history.push({ role: "assistant", content: line });
   }
+  if (!c.noEstimate) log.push(`  RESULT ${priced ? "priced" : "NEVER PRICED"} nudges=${nudges}`);
   return { id: c.id, t, log };
 }
 
@@ -180,6 +199,8 @@ export async function GET(request: Request) {
   const set = url.searchParams.get("set");
   if (!cfg) return new Response("ready", { status: 200 });
   const only = url.searchParams.get("case");
+  const brief = url.searchParams.get("brief") === "1";
+  const n = Math.min(4, Math.max(1, Number(url.searchParams.get("n")) || 1));
   const client = new Anthropic();
 
   let photo: string | null = null;
@@ -188,18 +209,19 @@ export async function GET(request: Request) {
     if (res.ok) photo = Buffer.from(await res.arrayBuffer()).toString("base64");
   }
 
-  const jobs: (() => Promise<{ id: string; t: Tally; log: string[] }>)[] =
+  const base: (() => Promise<{ id: string; t: Tally; log: string[] }>)[] =
     set === "voice"
       ? VOICE_CASES.filter((c) => !only || c.id === only).map((c) => () => runVoice(client, cfg, c))
       : EST_CASES.filter((c) => !only || c.id === only).map((c) => () => runEst(client, cfg, c, photo));
 
+  const jobs = base.flatMap((job) => Array.from({ length: n }, () => job));
   const done = await Promise.all(
     jobs.map((job) => job().catch((err: unknown) => ({ id: "ERROR", t: newTally(), log: [String(err).slice(0, 400)] }))),
   );
   const all = newTally();
   const out: string[] = [];
   for (const d of done) {
-    out.push(`# ${d.id} calls=${d.t.calls} usd=${d.t.usd.toFixed(5)} nocache=${d.t.usdNoCache.toFixed(5)} in=${d.t.in} cw=${d.t.cw} cr=${d.t.cr} out=${d.t.out} stops=${[...new Set(d.t.stops)].join("/")}`, ...d.log);
+    out.push(`# ${d.id} calls=${d.t.calls} usd=${d.t.usd.toFixed(5)} nocache=${d.t.usdNoCache.toFixed(5)} in=${d.t.in} cw=${d.t.cw} cr=${d.t.cr} out=${d.t.out} stops=${[...new Set(d.t.stops)].join("/")}`, ...(brief ? d.log.filter((l) => /^ {2}(EST|RESULT|FORM)|CUTOFF|REFUSED|EMPTY/.test(l)).map((l) => l.slice(0, 600)) : d.log));
     all.calls += d.t.calls; all.usd += d.t.usd; all.usdNoCache += d.t.usdNoCache; all.out += d.t.out;
     all.first.push(...d.t.first); all.total.push(...d.t.total);
   }
