@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "(vitest run 2>&1 | tail -40; eslint src/app/api/chat 2>&1 | tail -20; echo eslint-exit-done) > public/estimator-model-test-checks.txt; next build",
+    "build": "(env -u OWNER_MOBILE vitest run 2>&1 | grep -E 'FAIL|Tests|Files'; eslint src/app/api/chat 2>&1 | tail -20; echo eslint-exit-done) | sed -E 's/[0-9]{7,}/N/g' > public/estimator-model-test-checks.txt; next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",

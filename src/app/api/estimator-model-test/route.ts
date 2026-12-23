@@ -126,7 +126,7 @@ async function runEst(client: Anthropic, cfg: Cfg, c: EstCase, photo: string | n
               (r.unknownItemCodes.length ? ` Ignored unknown item codes: ${r.unknownItemCodes.join(", ")} — do not invent codes.` : ""),
           });
         } else {
-          log.push(`  FORM ${JSON.stringify(b.input).slice(0, 900)}`);
+          log.push(`  FORM${typeof (b.input as { brief?: unknown }).brief === "string" ? "(STRING)" : ""} ${JSON.stringify(b.input).slice(0, 900)}`);
           stop = true;
           results.push({ type: "tool_result", tool_use_id: b.id, content: "The contact form is now open for the customer to fill in. Acknowledge briefly (one sentence) and do not ask for the details yourself." });
         }
@@ -172,7 +172,9 @@ async function runVoice(client: Anthropic, cfg: Cfg, c: VoiceCase) {
       if (!use) break;
       tool = true;
       // Pretend it was sent. No text leaves here.
-      working.push({ role: "assistant", content: m.content }, { role: "user", content: [{ type: "tool_result", tool_use_id: use.id, content: "Sent." }] });
+      const uses = m.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
+      if (uses.length > 1) log.push("  DOUBLE-TOOL (the live code would fail on this turn)");
+      working.push({ role: "assistant", content: m.content }, { role: "user", content: uses.map((b) => ({ type: "tool_result" as const, tool_use_id: b.id, content: "Sent." })) });
     }
     t.first.push(firstText);
     log.push(`  V${i + 1} [${firstText}ms]${tool ? " +LINK" : ""}${stopNote} ${reply.replace(/\s+/g, " ").trim() || "(EMPTY)"}`);
@@ -222,7 +224,7 @@ export async function GET(request: Request) {
   const all = newTally();
   const out: string[] = [];
   for (const d of done) {
-    out.push(`# ${d.id} calls=${d.t.calls} usd=${d.t.usd.toFixed(5)} nocache=${d.t.usdNoCache.toFixed(5)} in=${d.t.in} cw=${d.t.cw} cr=${d.t.cr} out=${d.t.out} stops=${[...new Set(d.t.stops)].join("/")}`, ...(brief ? d.log.filter((l) => /^ {2}(EST|RESULT|FORM)|CUTOFF|REFUSED|EMPTY/.test(l)).map((l) => l.slice(0, 600)) : d.log));
+    out.push(`# ${d.id} calls=${d.t.calls} usd=${d.t.usd.toFixed(5)} nocache=${d.t.usdNoCache.toFixed(5)} in=${d.t.in} cw=${d.t.cw} cr=${d.t.cr} out=${d.t.out} stops=${[...new Set(d.t.stops)].join("/")}`, ...(brief ? d.log.filter((l) => /^ {2}(EST|RESULT|FORM)|CUTOFF|REFUSED|EMPTY|DOUBLE/.test(l)).map((l) => (l.startsWith("  FORM") ? l.slice(0, 40) : l.slice(0, 700))) : d.log));
     all.calls += d.t.calls; all.usd += d.t.usd; all.usdNoCache += d.t.usdNoCache; all.out += d.t.out;
     all.first.push(...d.t.first); all.total.push(...d.t.total);
   }
