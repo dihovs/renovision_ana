@@ -175,7 +175,7 @@ const EXAMPLES: ExampleDef[] = [
 export type ExampleRow = { id: string; title: string; desc: string; low: string; high: string };
 
 /**
- * The same band the chat shows (calculate.ts: -15% / +25% around the
+ * The same band the chat shows (calculate.ts: RANGE_PERCENT each side of the
  * computed subtotal), before taxes, rounded to the nearest $50 so it reads
  * as a range rather than a quote.
  */
@@ -193,11 +193,18 @@ export function waterDamageExamples(locale: Locale): ExampleRow[] {
 
 export type CostFaqItem = { q: string; a: string };
 
+/** An example's range for a sentence, so the FAQ can't drift from the cards. */
+function exampleRange(id: string, locale: Locale): string {
+  const example = waterDamageExamples(locale).find((ex) => ex.id === id);
+  if (!example) throw new Error(`Unknown water damage example: ${id}`);
+  return `${example.low} ${locale === "fr" ? "à" : "to"} ${example.high}`;
+}
+
 export const waterDamageCostFaq: Record<Locale, CostFaqItem[]> = {
   fr: [
     {
       q: "Combien coûte la réparation d'un dégât d'eau à Laval?",
-      a: "Ça dépend surtout de la surface mouillée et de ce qu'il faut ouvrir. Dans nos exemples, un plafond sous une salle de bain revient à environ 2 000 $ à 3 000 $, et une pièce de sous-sol fini inondée à environ 9 500 $ à 14 000 $, avant taxes. Les exemples ci-dessus sont calculés avec notre vraie liste de prix, et l'estimateur fait le même calcul pour votre cas.",
+      a: `Ça dépend surtout de la surface mouillée et de ce qu'il faut ouvrir. Dans nos exemples, un plafond sous une salle de bain revient à environ ${exampleRange("ceiling", "fr")}, et une pièce de sous-sol fini inondée à environ ${exampleRange("basement", "fr")}, avant taxes. Les exemples ci-dessus sont calculés avec notre vraie liste de prix, et l'estimateur fait le même calcul pour votre cas.`,
     },
     {
       q: "Est-ce que mon assurance paie la réparation?",
@@ -219,7 +226,7 @@ export const waterDamageCostFaq: Record<Locale, CostFaqItem[]> = {
   en: [
     {
       q: "How much does water damage repair cost in Laval?",
-      a: "Mostly it depends on how much area got wet and what has to be opened up. In our examples, a ceiling under a bathroom comes to about $2,000 to $3,000, and one flooded finished basement room to about $9,500 to $14,000, before taxes. The examples above are calculated from our real price list, and the estimator does the same math for your case.",
+      a: `Mostly it depends on how much area got wet and what has to be opened up. In our examples, a ceiling under a bathroom comes to about ${exampleRange("ceiling", "en")}, and one flooded finished basement room to about ${exampleRange("basement", "en")}, before taxes. The examples above are calculated from our real price list, and the estimator does the same math for your case.`,
     },
     {
       q: "Does my insurance pay for the repair?",

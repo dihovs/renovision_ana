@@ -458,7 +458,7 @@ const en: Record<string, unknown> & {
     estimate: {
       intro: "Based on what you've shared, here's a rough estimate range:",
       disclaimer:
-        "This is an automated approximation, not a final quote. Final pricing depends on an in-person or photo-based inspection.",
+        "This is an automated estimate before taxes, not a final quote. If you've described everything and we find no hidden problems on site, your final price should be close to it. We confirm the price after a visit, before any work starts.",
     },
     leadCapture: {
       questionsPrompt:
@@ -799,7 +799,7 @@ const fr: typeof en = {
     estimate: {
       intro: "D'après ce que vous avez partagé, voici une fourchette d'estimation approximative :",
       disclaimer:
-        "Il s'agit d'une approximation automatisée, non d'une soumission finale. Le prix final dépend d'une inspection en personne ou par photos.",
+        "Il s'agit d'une estimation automatisée avant taxes, et non d'une soumission finale. Si vous avez tout décrit et que nous ne trouvons aucun problème caché sur place, votre prix final devrait s'en rapprocher. Nous confirmons le prix après une visite, avant le début des travaux.",
     },
     leadCapture: {
       questionsPrompt:

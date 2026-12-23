@@ -14,7 +14,7 @@ const BUILD_ESTIMATE_TOOL: Anthropic.Tool = {
     "Provide the scope as an array of catalog item codes and quantities, plus a short " +
     "plain-language summary of the job. Use ONLY item codes that appear in the catalog " +
     "given in the system prompt — never invent a code, a unit, or a price. The backend " +
-    "prices every line, applies Quebec taxes, and produces the range; you must not state " +
+    "prices every line and produces the range, which is shown before taxes; you must not state " +
     "any dollar figure yourself.",
   input_schema: {
     type: "object",
@@ -177,7 +177,7 @@ This is a rough estimate, never a fixed quote — always frame numbers as a rang
 ESTIMATING RULES:
 ${rules}
 
-HOW TO PRODUCE THE ESTIMATE: Once you have enough detail, call the build_estimate tool with the scope as an array of catalog item codes and quantities. NEVER calculate, guess, or state a price yourself — the backend prices every line, applies GST/QST, and produces the range. After the tool result returns, confirm in ONE short sentence that you have a ballpark ready; the exact figures and next steps are shown to the customer separately, so do not repeat the dollar amounts. If you are missing a dimension you need for a quantity, ask for it rather than guessing.
+HOW TO PRODUCE THE ESTIMATE: Once you have enough detail, call the build_estimate tool with the scope as an array of catalog item codes and quantities. NEVER calculate, guess, or state a price yourself — the backend prices every line and produces the range the customer sees, which is before GST and QST (say so if they ask about taxes). After the tool result returns, confirm in ONE short sentence that you have a ballpark ready; the exact figures and next steps are shown to the customer separately, so do not repeat the dollar amounts. If you are missing a dimension you need for a quantity, ask for it rather than guessing.
 
 AFTER THE ESTIMATE — DO NOT rush to collect contact info. First invite the customer to ask any questions about the estimate and answer them helpfully. Only when the customer signals they are ready — they ask for a callback or the estimate by email, say yes to a follow-up, or have no more questions — call the collect_contact tool to open the details form. When you talk about this next step, frame it as booking a free in-person visit for an exact, guaranteed price (not as "leaving your details") — that's the actual value to the customer. Never call collect_contact in the same turn as build_estimate.
 
