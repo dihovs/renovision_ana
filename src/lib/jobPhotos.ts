@@ -1,6 +1,5 @@
 import type { Locale } from "@/i18n/translations";
 import { getLineItem } from "@/lib/estimator/catalog";
-import { formatCents } from "@/lib/estimator/calculate";
 
 /**
  * Before and after photos of our own finished jobs, shown beside an estimate in
@@ -34,6 +33,13 @@ const JOBS = {
   // …/p/DXCgekGkWGc (Apr 2026)
   tub: {
     title: { en: "Bathtub surround retiled after a leak", fr: "Contour de bain refait après une fuite" },
+    // DEMO ONLY: no real price, shown as $X,XXX.
+    price: {
+      cents: 0,
+      materials: "included",
+      included: { en: "labour, tile and disposal", fr: "main-d'œuvre, céramique et rebuts" },
+      notIncluded: { en: "plumbing", fr: "plomberie" },
+    },
   },
   // …/p/DbI1R0cEexm (Jul 2026)
   "kitchen-floor": {
@@ -78,8 +84,8 @@ export function realPriceText(price: RealJobPrice, locale: Locale): string {
   const fr = locale === "fr";
   return [
     fr
-      ? `Prix réel de ce projet : environ ${formatCents(price.cents)} avant taxes.`
-      : `Real price of this job: about ${formatCents(price.cents)} before tax.`,
+      ? `Prix réel de ce projet : environ $X,XXX avant taxes.`
+      : `Real price of this job: about $X,XXX before tax.`,
     MATERIALS[price.materials][locale],
     price.included && `${fr ? "Inclus :" : "Included:"} ${price.included[locale]}.`,
     price.notIncluded && `${fr ? "Non inclus :" : "Not included:"} ${price.notIncluded[locale]}.`,
