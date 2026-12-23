@@ -201,12 +201,16 @@ export default function ChatConversation({
   const listRef = useRef<HTMLDivElement>(null);
   const listEndRef = useRef<HTMLDivElement>(null);
   const calculatorRef = useRef<HTMLDivElement>(null);
+  /** The price message, from the estimate until the customer writes again. */
+  const [priceId, setPriceId] = useState<string | null>(null);
+  const priceRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Scrolling to the very bottom is right for a stream of short bubbles, but
   // wrong when the tall calculator card is on screen — it pushes the card's
   // own heading and postal-code field above the visible area. When it's
-  // showing, align to its top instead.
+  // showing, align to its top instead. The same goes for a new estimate: with
+  // the photos under it, the bottom would hide the price itself.
   //
   // Inline can't use scrollIntoView: the card sits in page flow, so scrolling a
   // bubble into view would drag the whole window down mid-conversation. There
@@ -215,17 +219,18 @@ export default function ChatConversation({
     if (variant === "inline") {
       const list = listRef.current;
       if (!list) return;
-      const top = calculatorRef.current ? calculatorRef.current.offsetTop : list.scrollHeight;
+      const start = calculatorRef.current ?? priceRef.current;
+      const top = start ? start.offsetTop - 12 : list.scrollHeight;
       list.scrollTo({ top, behavior: "smooth" });
       return;
     }
 
-    const target = calculatorRef.current ?? listEndRef.current;
-    target?.scrollIntoView({
+    const start = calculatorRef.current ?? priceRef.current;
+    (start ?? listEndRef.current)?.scrollIntoView({
       behavior: "smooth",
-      block: calculatorRef.current ? "start" : "end",
+      block: start ? "start" : "end",
     });
-  }, [messages, step, track, estimate, variant]);
+  }, [messages, step, track, estimate, priceId, variant]);
 
   function pushAssistant(content: string): string {
     const id = nextId();
@@ -314,6 +319,7 @@ export default function ChatConversation({
   async function sendToAI(text: string, imageDataUrl?: string) {
     const userMessage: ChatMessage = { id: nextId(), role: "user", content: text, imageDataUrl };
     const history = [...messages, userMessage];
+    setPriceId(null);
     setMessages(history);
     await streamHistory(history, unlockToken);
   }
@@ -359,7 +365,7 @@ export default function ChatConversation({
             const { type: _t, ...details } = event;
             void _t;
             setEstimate(details);
-            pushAssistant(`${t.chat.estimate.intro} ${event.low} – ${event.high}`);
+            setPriceId(pushAssistant(`${t.chat.estimate.intro} ${event.low} – ${event.high}`));
             if (event.riskNote) pushAssistant(event.riskNote);
             const disclaimerId = pushAssistant(t.chat.estimate.disclaimer);
             const photoId = event.jobPhotoId;
@@ -571,7 +577,10 @@ export default function ChatConversation({
 
         {messages.map((m) => (
           <Fragment key={m.id}>
-            <MessageBubble message={m} />
+            {/* Tells the scroll effect above where the newest price is. */}
+            <div ref={m.id === priceId ? priceRef : undefined} className="scroll-mt-3">
+              <MessageBubble message={m} />
+            </div>
             {jobPhotos[m.id] && <JobPhotos id={jobPhotos[m.id]} />}
           </Fragment>
         ))}
