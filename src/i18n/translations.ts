@@ -392,7 +392,7 @@ const en: Record<string, unknown> & {
       "Hi, I'm Vision AI from Renovision AnA! I can give you a rough estimate for your project. First, let's figure out what kind of help you need.",
     placeholder: "Type your message...",
     uploadLabel: "Attach a photo",
-    photoHint: "Tip: attach a photo (📎) for a more accurate estimate — optional.",
+    photoHint: "Tip: the more exact your sizes and details, the closer your estimate will be to the final price. A photo (📎) helps too, but it's optional.",
     disclaimer:
       "Vision AI is an automated estimate tool and only discusses renovation, water damage, and remodeling topics.",
     offTopic:
@@ -731,7 +731,7 @@ const fr: typeof en = {
       "Bonjour, je suis Vision IA de Renovision AnA! Je peux vous donner une estimation approximative pour votre projet. D'abord, voyons de quel type d'aide vous avez besoin.",
     placeholder: "Écrivez votre message...",
     uploadLabel: "Joindre une photo",
-    photoHint: "Astuce : joignez une photo (📎) pour une estimation plus précise — facultatif.",
+    photoHint: "Astuce : plus vos mesures et vos détails sont exacts, plus votre estimation sera proche du prix final. Une photo (📎) aide aussi, mais elle est facultative.",
     disclaimer:
       "Vision IA est un outil d'estimation automatisé qui ne traite que des sujets liés à la rénovation, aux dégâts d'eau et au remodelage.",
     offTopic:

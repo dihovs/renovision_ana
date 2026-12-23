@@ -102,7 +102,8 @@ export type EstimateResult = {
    * customer; always framed as approximate.
    */
   estimatedWorkDays: number;
-  /** Low / expected / high band on the pre-tax subtotal, integer cents. */
+  /** The band shown, pre-tax, integer cents. `expected` is always the subtotal,
+   *  which a risk adjustment can leave off-centre (see risk.ts). */
   lowCents: number;
   expectedCents: number;
   highCents: number;

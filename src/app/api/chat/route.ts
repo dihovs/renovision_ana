@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { calculateEstimate, formatCents, formatCentsPrecise } from "@/lib/estimator/calculate";
 import type { ScopeLine } from "@/lib/estimator/types";
+import { assessRisk, customerRiskNote } from "@/lib/estimator/risk";
 import { sanitizeBrief } from "@/lib/projectBrief";
 import { checkEstimatorGate, recordEstimate } from "@/lib/chatRateLimit";
 import { CHAT_TOOLS, HANDYMAN_CHAT_TOOLS, buildSystemPrompt, type ChatTrack } from "./chatTools";
@@ -9,6 +10,12 @@ export const runtime = "nodejs";
 
 const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"]);
 const MAX_TOOL_ROUNDS = 4;
+
+/** The image types and shape Claude can be sent, or null for anything else. */
+function usableImage(dataUrl: string | undefined): RegExpExecArray | null {
+  const match = dataUrl ? /^data:([^;]+);base64,(.+)$/.exec(dataUrl) : null;
+  return match && ALLOWED_IMAGE_TYPES.has(match[1]) ? match : null;
+}
 
 type IncomingMessage = {
   role: "user" | "assistant";
@@ -19,18 +26,16 @@ type IncomingMessage = {
 function toAnthropicMessage(message: IncomingMessage): Anthropic.MessageParam {
   const content: Anthropic.ContentBlockParam[] = [];
 
-  if (message.imageDataUrl) {
-    const match = /^data:([^;]+);base64,(.+)$/.exec(message.imageDataUrl);
-    if (match && ALLOWED_IMAGE_TYPES.has(match[1])) {
-      content.push({
-        type: "image",
-        source: {
-          type: "base64",
-          media_type: match[1] as "image/jpeg" | "image/png" | "image/gif" | "image/webp",
-          data: match[2],
-        },
-      });
-    }
+  const match = usableImage(message.imageDataUrl);
+  if (match) {
+    content.push({
+      type: "image",
+      source: {
+        type: "base64",
+        media_type: match[1] as "image/jpeg" | "image/png" | "image/gif" | "image/webp",
+        data: match[2],
+      },
+    });
   }
 
   content.push({ type: "text", text: message.content || "(photo attached)" });
@@ -121,6 +126,7 @@ export async function POST(request: Request) {
               const input = block.input as {
                 scopeSummary?: string;
                 lines?: { itemCode?: string; quantity?: number }[];
+                riskFactors?: unknown;
               };
               const scope: ScopeLine[] = (input.lines ?? [])
                 .filter((l): l is { itemCode: string; quantity: number } =>
@@ -128,7 +134,10 @@ export async function POST(request: Request) {
                 )
                 .map((l) => ({ itemCode: l.itemCode, quantity: l.quantity }));
 
-              const result = calculateEstimate(scope);
+              // Claude names the unknowns; the percentages live in risk.ts.
+              const hasPhoto = incoming.some((m) => m.role === "user" && usableImage(m.imageDataUrl));
+              const risk = assessRisk(input.riskFactors, hasPhoto);
+              const result = calculateEstimate(scope, risk.shiftPercent);
               if (result.lines.length > 0) await recordEstimate(request);
 
               // The customer sees only the range; the itemized breakdown and
@@ -140,6 +149,8 @@ export async function POST(request: Request) {
                 low: formatCents(result.lowCents),
                 expected: formatCents(result.expectedCents),
                 high: formatCents(result.highCents),
+                risk,
+                riskNote: result.lines.length > 0 ? customerRiskNote(risk, locale) : null,
                 lines: result.lines.map((l) => ({
                   name: l.name,
                   quantity: l.quantity,
@@ -161,14 +172,18 @@ export async function POST(request: Request) {
               const note =
                 result.lines.length === 0
                   ? "No valid catalog items were priced. Ask the customer for a clearer scope."
-                  : `Priced ${result.lines.length} line item(s). The range is now shown to the customer. Confirm the estimate is ready in one short sentence without restating any dollar figures.`;
+                  : `Priced ${result.lines.length} line item(s). The range is now shown to the customer, with the reason if it starts higher or lower. Confirm the estimate is ready in one short sentence without restating any dollar figures.`;
+              const sizeNote =
+                result.lines.length > 0 && risk.factors.includes("size_uncertain")
+                  ? " In that sentence, also say which size you assumed, so the customer can correct it."
+                  : "";
               const unknownNote = result.unknownItemCodes.length
                 ? ` Ignored unknown item codes: ${result.unknownItemCodes.join(", ")} — do not invent codes.`
                 : "";
               toolResults.push({
                 type: "tool_result",
                 tool_use_id: block.id,
-                content: note + unknownNote,
+                content: note + sizeNote + unknownNote,
               });
             } else if (block.name === "collect_contact") {
               // The brief rides along with the form-open event. It is never

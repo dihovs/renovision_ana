@@ -3,6 +3,7 @@ import { randomUUID } from "crypto";
 import { Resend } from "resend";
 import { isConfigured as isLeadStoreConfigured, saveLead, uploadLeadPhotos } from "@/lib/leadStore";
 import { sanitizeBrief, type ProjectBrief } from "@/lib/projectBrief";
+import { ownerRiskNote } from "@/lib/estimator/risk";
 import { sanitizeLeadSource } from "@/lib/attribution";
 import { formatReference } from "@/lib/leads/reference";
 import { assessLead, heldNote, toSpamSource } from "@/lib/leads/spam";
@@ -48,6 +49,9 @@ type LeadPayload = {
   estimateLow?: string;
   estimateExpected?: string;
   estimateHigh?: string;
+  /** How the range was moved for the job's unknowns. From the browser, so only
+   *  ownerRiskNote reads it, and it is shown in the owner's email alone. */
+  estimateRisk?: unknown;
   lines?: EstimateLine[];
   subtotal?: string;
   gst?: string;
@@ -169,11 +173,14 @@ function renderLeadEmailHtml(lead: LeadPayload & { receivedAt: string }): string
       lead.estimateLow && lead.estimateHigh
         ? `${escapeHtml(lead.estimateLow)} – ${escapeHtml(lead.estimateHigh)}`
         : escapeHtml(lead.estimateExpected ?? lead.estimateLow ?? lead.estimateHigh ?? "");
+    const riskNote = ownerRiskNote(lead.estimateRisk);
+    const calculated = lead.estimateExpected ? `Calculated price: ${lead.estimateExpected}. ` : "";
     customerView = `
       <h3 style="${SECTION_H}">What the customer saw</h3>
       <div style="background:#eaf1fb;border-radius:8px;padding:12px 14px;">
         <div style="font-size:20px;font-weight:bold;color:#1f4677;">${range}</div>
         <div style="font-size:12px;color:#666;margin-top:2px;">Preliminary range shown in the chat (pre-tax)</div>
+        ${riskNote ? `<div style="font-size:13px;color:#2b2b2b;margin-top:8px;">${escapeHtml(calculated + riskNote)}</div>` : ""}
         ${lead.scopeSummary ? `<div style="font-size:13px;color:#2b2b2b;margin-top:8px;">${escapeHtml(lead.scopeSummary)}</div>` : ""}
       </div>`;
   }

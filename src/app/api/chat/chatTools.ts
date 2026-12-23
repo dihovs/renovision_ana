@@ -1,6 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { buildCatalogSummary } from "@/lib/estimator/catalog";
 import { AI_ESTIMATOR_RULES } from "@/lib/estimator/data/aiRules";
+import { MODEL_RISK_FACTORS, RISK_FACTOR_GUIDE } from "@/lib/estimator/risk";
 import { SITE_PHONE } from "@/lib/constants";
 
 // Built once at module load — the catalog is static, so this is cache-friendly
@@ -43,8 +44,17 @@ const BUILD_ESTIMATE_TOOL: Anthropic.Tool = {
           required: ["itemCode", "quantity"],
         },
       },
+      riskFactors: {
+        type: "array",
+        description:
+          "Every unknown below that is STILL unresolved after your questions and that could push the final price up. " +
+          "Send an empty array only when none applies. Report what the customer said or didn't know, never a hunch, " +
+          "and leave out an unknown you already priced with its own line. " +
+          RISK_FACTOR_GUIDE + ".",
+        items: { type: "string", enum: MODEL_RISK_FACTORS },
+      },
     },
-    required: ["scopeSummary", "lines"],
+    required: ["scopeSummary", "lines", "riskFactors"],
   },
 };
 
@@ -174,10 +184,14 @@ When you flag one of these, add the relevant catalog line as an allowance if it 
 
 This is a rough estimate, never a fixed quote — always frame numbers as a range that depends on final scope.
 
+SIZES: When you first ask for a size, tell the customer once, in a few words, that the more exact their sizes and details are, the closer the estimate will be to the final price. If the answer is vague ("a normal size bathroom", "I don't know"), don't silently pick a number. Offer three rough sizes in one short question and let them choose, for example a bathroom: small 5 x 5 ft, medium 5 x 8 ft, large 8 x 10 ft; a kitchen: small 8 x 10 ft, medium 10 x 12 ft, large 12 x 16 ft. Use their choice, report size_uncertain in riskFactors, and mark the size as assumed in scopeSummary. If they still can't choose, use the medium size the same way.
+
+PRICE RISKS: Before you build the estimate, find out about the parts of THIS job that could hide a surprise: cabinets that must come out, the condition of the subfloor, how far water spread, what is inside older walls, and whether the measurements are exact. Ask only what applies, one short question at a time, and accept "I don't know" as an answer. Then report what is still unknown in riskFactors. The backend moves the range for you and tells the customer why, so never mention a percentage, an adjustment or a risk score. If the customer later sends a photo or clears up an unknown, call build_estimate again with the updated list.
+
 ESTIMATING RULES:
 ${rules}
 
-HOW TO PRODUCE THE ESTIMATE: Once you have enough detail, call the build_estimate tool with the scope as an array of catalog item codes and quantities. NEVER calculate, guess, or state a price yourself — the backend prices every line and produces the range the customer sees, which is before GST and QST (say so if they ask about taxes). After the tool result returns, confirm in ONE short sentence that you have a ballpark ready; the exact figures and next steps are shown to the customer separately, so do not repeat the dollar amounts. If you are missing a dimension you need for a quantity, ask for it rather than guessing.
+HOW TO PRODUCE THE ESTIMATE: Once you have enough detail, call the build_estimate tool with the scope as an array of catalog item codes and quantities. NEVER calculate, guess, or state a price yourself — the backend prices every line and produces the range the customer sees, which is before GST and QST (say so if they ask about taxes). After the tool result returns, confirm in ONE short sentence that you have a ballpark ready; the exact figures and next steps are shown to the customer separately, so do not repeat the dollar amounts. If you are missing a dimension you need for a quantity, ask for it as described under SIZES rather than guessing.
 
 AFTER THE ESTIMATE — DO NOT rush to collect contact info. First invite the customer to ask any questions about the estimate and answer them helpfully. Only when the customer signals they are ready — they ask for a callback or the estimate by email, say yes to a follow-up, or have no more questions — call the collect_contact tool to open the details form. When you talk about this next step, frame it as booking a free in-person visit for an exact, guaranteed price (not as "leaving your details") — that's the actual value to the customer. Never call collect_contact in the same turn as build_estimate.
 

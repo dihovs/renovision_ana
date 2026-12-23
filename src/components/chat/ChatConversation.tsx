@@ -6,6 +6,7 @@ import LeadCaptureForm from "./LeadCaptureForm";
 import EmailGateForm from "./EmailGateForm";
 import HandymanCalculator, { type TripFeeOutcome } from "./HandymanCalculator";
 import { ChatMessage } from "./chatLogic";
+import type { RiskAssessment } from "@/lib/estimator/risk";
 import { calculateHandymanEstimate, calculateTax, formatCents, formatCentsPrecise } from "@/lib/estimator/calculate";
 import { stripImageMetadata } from "@/lib/stripImageMetadata";
 import { formatReference } from "@/lib/leads/reference";
@@ -53,6 +54,9 @@ type EstimateDetails = {
   totalLaborHours: number;
   estimatedWorkDays: number;
   exclusions: string[];
+  /** How the job's unknowns moved the range. Absent on handyman estimates. */
+  risk?: RiskAssessment;
+  riskNote?: string | null;
 };
 
 /** Server-side cap; mirrored here so the request is trimmed before it is sent. */
@@ -348,6 +352,7 @@ export default function ChatConversation({
             void _t;
             setEstimate(details);
             pushAssistant(`${t.chat.estimate.intro} ${event.low} – ${event.high}`);
+            if (event.riskNote) pushAssistant(event.riskNote);
             pushAssistant(t.chat.estimate.disclaimer);
             pushAssistant(t.chat.leadCapture.questionsPrompt);
             // Keep the chat open so the customer can ask questions. The form is
@@ -452,6 +457,7 @@ export default function ChatConversation({
         estimateLow: estimate?.low,
         estimateHigh: estimate?.high,
         estimateExpected: estimate?.expected,
+        estimateRisk: estimate?.risk,
         lines: estimate?.lines,
         subtotal: estimate?.subtotal,
         gst: estimate?.gst,
