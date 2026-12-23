@@ -58,7 +58,7 @@ const copy = {
     ctaCall: "Or call us",
     toolTitle: "Your estimate starts here",
     toolIntro:
-      "Nothing to fill in first and nothing to install — tell the assistant what needs doing and it takes it from there. Your contact information is only asked for at the very end, and only if you want the details sent to Artush.",
+      "Nothing to fill in first and nothing to install — tell the assistant what needs doing and it takes it from there. Your contact information is only asked for at the very end, and only if you want the detail by email or a visit from Artush.",
     stepsTitle: "How it works",
     stepsIntro: "Four steps, whether it's a kitchen you've been planning for years or water damage from last night.",
     steps: [
@@ -71,8 +71,8 @@ const copy = {
         desc: "Dimensions, finishes, access, what's original vs. already renovated — the same details a contractor would ask on a site visit, without you having to know what to mention.",
       },
       {
-        title: "Get your itemized range",
-        desc: "Every line priced from our real catalogue: materials, labour, and a travel fee calculated from your postal code. You see exactly where each dollar comes from.",
+        title: "Get your price range, then the detail",
+        desc: "Every line priced from our real catalogue: materials, labour, and a travel fee calculated from your postal code. The range shows on screen right away. Leave an email if you want it line by line.",
       },
       {
         title: "Optionally, get a firm quote from Artush",
@@ -191,7 +191,7 @@ const copy = {
     ctaCall: "Ou appelez-nous",
     toolTitle: "Votre estimation commence ici",
     toolIntro:
-      "Rien à remplir d'avance, rien à installer : dites à l'assistant ce qu'il y a à faire et il s'occupe du reste. On vous demande vos coordonnées seulement à la toute fin, et uniquement si vous voulez qu'Artush reçoive le détail.",
+      "Rien à remplir d'avance, rien à installer : dites à l'assistant ce qu'il y a à faire et il s'occupe du reste. On vous demande vos coordonnées seulement à la toute fin, et uniquement si vous voulez le détail par courriel ou une visite d'Artush.",
     stepsTitle: "Comment ça fonctionne",
     stepsIntro: "Quatre étapes, qu'il s'agisse d'une cuisine planifiée depuis des années ou d'un dégât d'eau de la veille.",
     steps: [
@@ -204,8 +204,8 @@ const copy = {
         desc: "Dimensions, finitions, accès, ce qui est d'origine ou déjà rénové — les mêmes détails qu'un entrepreneur demanderait sur place, sans que vous ayez à savoir quoi mentionner.",
       },
       {
-        title: "Recevez votre fourchette détaillée",
-        desc: "Chaque poste chiffré à partir de notre vrai catalogue : matériaux, main-d'œuvre, et frais de déplacement calculés selon votre code postal. Vous voyez exactement d'où vient chaque dollar.",
+        title: "Recevez votre fourchette, puis le détail",
+        desc: "Chaque poste chiffré à partir de notre vrai catalogue : matériaux, main-d'œuvre, et frais de déplacement calculés selon votre code postal. La fourchette s'affiche tout de suite. Laissez un courriel si vous voulez la recevoir ligne par ligne.",
       },
       {
         title: "En option, obtenez une soumission ferme d'Artush",

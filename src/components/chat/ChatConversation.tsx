@@ -371,8 +371,9 @@ export default function ChatConversation({
             pushAssistant(`${t.chat.estimate.intro} ${event.low} – ${event.high}`);
             if (event.riskNote) pushAssistant(event.riskNote);
             pushAssistant(t.chat.estimate.disclaimer);
-            if (event.breakdownToken) pushAssistant(t.chat.breakdown.offer);
-            pushAssistant(t.chat.leadCapture.questionsPrompt);
+            // One closing message either way: another bubble would push the
+            // price itself out of view.
+            pushAssistant(event.breakdownToken ? t.chat.breakdown.offer : t.chat.leadCapture.questionsPrompt);
             // Keep the chat open so the customer can ask questions. The form is
             // opened later — either by the collect_contact tool once they're
             // ready, or by the manual "Leave my details" button.

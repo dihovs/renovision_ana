@@ -34,7 +34,7 @@ export const estimatorFaqEn: EstimatorFaqItem[] = [
   },
   {
     q: "How long does it take?",
-    a: "A few minutes. Describe your project, answer whatever clarifying questions the assistant asks, and the itemized range shows up on screen.",
+    a: "A few minutes. Describe your project, answer whatever clarifying questions the assistant asks, and your price range shows up on screen. You can then get it line by line by email.",
   },
   {
     q: "What happens after I finish my estimate?",
@@ -65,7 +65,7 @@ export const estimatorFaqFr: EstimatorFaqItem[] = [
   },
   {
     q: "Combien de temps ça prend?",
-    a: "Quelques minutes. Décrivez votre projet, répondez aux questions de précision que l'assistant pose au besoin, et la fourchette détaillée apparaît à l'écran.",
+    a: "Quelques minutes. Décrivez votre projet, répondez aux questions de précision que l'assistant pose au besoin, et votre fourchette de prix apparaît à l'écran. Vous pouvez ensuite la recevoir ligne par ligne par courriel.",
   },
   {
     q: "Qu'arrive-t-il après avoir terminé mon estimation?",
