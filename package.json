@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "(env -u OWNER_MOBILE vitest run 2>&1 | grep -E 'FAIL|Tests|Files|Error:' | head -60; eslint src/app/api/chat src/app/api/leads src/components/chat src/components/admin/LeadPipeline.tsx src/components/pages src/lib/estimator src/lib/leads 2>&1 | tail -30; echo eslint-done) | sed -E 's/[0-9]{7,}/N/g' > public/breakdown-checks.txt; next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
