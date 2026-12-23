@@ -466,7 +466,7 @@ const en: Record<string, unknown> & {
     },
     breakdown: {
       offer:
-        "Want to see where the money goes? Tap below and we'll email you this estimate line by line, free. It's still an estimate, not a final quote.",
+        "Want to see where the money goes? Tap the blue button and we'll email you this estimate line by line, free. Or tap the green one to book a free visit and get an exact price. Any questions, just ask.",
       button: "Email me the line by line estimate",
       intro: "Where should we send your line by line estimate?",
       name: "Name (optional)",
@@ -821,7 +821,7 @@ const fr: typeof en = {
     },
     breakdown: {
       offer:
-        "Vous voulez voir où va l'argent? Appuyez ci-dessous et nous vous enverrons cette estimation ligne par ligne par courriel, gratuitement. Cela reste une estimation, et non une soumission finale.",
+        "Vous voulez voir où va l'argent? Appuyez sur le bouton bleu et nous vous enverrons cette estimation ligne par ligne par courriel, gratuitement. Ou appuyez sur le vert pour réserver une visite gratuite et obtenir un prix exact. Des questions? N'hésitez pas.",
       button: "Recevoir l'estimation ligne par ligne",
       intro: "Où devons-nous envoyer votre estimation ligne par ligne?",
       name: "Nom (facultatif)",
