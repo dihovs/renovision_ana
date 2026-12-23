@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { calculateEstimate, formatCents, formatCentsPrecise } from "@/lib/estimator/calculate";
 import type { ScopeLine } from "@/lib/estimator/types";
 import { assessRisk, customerRiskNote } from "@/lib/estimator/risk";
+import { matchJobPhoto } from "@/lib/jobPhotos";
 import { sanitizeBrief } from "@/lib/projectBrief";
 import { checkEstimatorGate, recordEstimate } from "@/lib/chatRateLimit";
 import { CHAT_TOOLS, HANDYMAN_CHAT_TOOLS, buildSystemPrompt, type ChatTrack } from "./chatTools";
@@ -165,6 +166,7 @@ export async function POST(request: Request) {
                 totalLaborHours: result.totalLaborHours,
                 estimatedWorkDays: result.estimatedWorkDays,
                 exclusions: result.exclusions,
+                jobPhotoId: matchJobPhoto(result.lines, String(input.scopeSummary ?? "")),
               });
 
               // Claude gets only a terse confirmation — not the dollar figures,

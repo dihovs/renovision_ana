@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import LeadCaptureForm from "./LeadCaptureForm";
 import EmailGateForm from "./EmailGateForm";
+import JobPhotos from "./JobPhotos";
 import HandymanCalculator, { type TripFeeOutcome } from "./HandymanCalculator";
 import { ChatMessage } from "./chatLogic";
 import type { RiskAssessment } from "@/lib/estimator/risk";
@@ -57,6 +58,8 @@ type EstimateDetails = {
   /** How the job's unknowns moved the range. Absent on handyman estimates. */
   risk?: RiskAssessment;
   riskNote?: string | null;
+  /** The past job whose photos go beside this estimate, if one is close enough. */
+  jobPhotoId?: string | null;
 };
 
 /** Server-side cap; mirrored here so the request is trimmed before it is sent. */
@@ -176,6 +179,9 @@ export default function ChatConversation({
   const [step, setStep] = useState<UiStep>("chat");
   const [track, setTrack] = useState<ChatTrack>("unset");
   const [estimate, setEstimate] = useState<EstimateDetails | null>(null);
+  /** Photos of past jobs, by the message they sit under. Kept out of `messages`,
+   *  which is sent to the AI. */
+  const [jobPhotos, setJobPhotos] = useState<Record<string, string>>({});
   const [brief, setBrief] = useState<ProjectBrief | null>(null);
   const [inputValue, setInputValue] = useState("");
   const [leadSubmitted, setLeadSubmitted] = useState(false);
@@ -221,8 +227,10 @@ export default function ChatConversation({
     });
   }, [messages, step, track, estimate, variant]);
 
-  function pushAssistant(content: string) {
-    setMessages((prev) => [...prev, { id: nextId(), role: "assistant", content }]);
+  function pushAssistant(content: string): string {
+    const id = nextId();
+    setMessages((prev) => [...prev, { id, role: "assistant", content }]);
+    return id;
   }
 
   // Handyman is a UI-only branch (no AI round trip needed to pick it) — once
@@ -353,7 +361,9 @@ export default function ChatConversation({
             setEstimate(details);
             pushAssistant(`${t.chat.estimate.intro} ${event.low} – ${event.high}`);
             if (event.riskNote) pushAssistant(event.riskNote);
-            pushAssistant(t.chat.estimate.disclaimer);
+            const disclaimerId = pushAssistant(t.chat.estimate.disclaimer);
+            const photoId = event.jobPhotoId;
+            if (photoId) setJobPhotos((prev) => ({ ...prev, [disclaimerId]: photoId }));
             pushAssistant(t.chat.leadCapture.questionsPrompt);
             // Keep the chat open so the customer can ask questions. The form is
             // opened later — either by the collect_contact tool once they're
@@ -560,7 +570,10 @@ export default function ChatConversation({
         <MessageBubble message={{ id: "welcome", role: "assistant", content: t.chat.welcome }} />
 
         {messages.map((m) => (
-          <MessageBubble key={m.id} message={m} />
+          <Fragment key={m.id}>
+            <MessageBubble message={m} />
+            {jobPhotos[m.id] && <JobPhotos id={jobPhotos[m.id]} />}
+          </Fragment>
         ))}
 
         {step === "chat" && track === "unset" && messages.length === 0 && !isSending && (
