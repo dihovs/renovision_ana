@@ -30,7 +30,7 @@ export default async function LeadsPage() {
   let photoUrls: Record<string, string[]> = {};
   let error: string | null = null;
   try {
-    leads = await listLeads();
+    leads = await listLeads(200, undefined, { includeSpam: true });
     // Signed per request, never stored: a persisted URL would outlive its own
     // expiry and render as a broken image later.
     const withPhotos = leads.filter((l) => l.photo_paths?.length);

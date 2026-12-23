@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { useChat } from "@/components/chat/ChatProvider";
 import { isValidEmail, isValidPhone } from "@/components/chat/chatLogic";
@@ -162,6 +162,13 @@ export default function ContactContent() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  // Spam signals, judged on the server (lib/leads/spam.ts). Neither is ever
+  // shown to, or asked of, a person.
+  const [extraDetails, setExtraDetails] = useState("");
+  const shownAt = useRef<number | null>(null);
+  useEffect(() => {
+    shownAt.current = Date.now();
+  }, []);
   // Tri-state on purpose: "didn't answer" is not the same as "no", and only an
   // explicit answer should be stored against the lead.
   const [isEmergency, setIsEmergency] = useState<boolean | null>(null);
@@ -232,6 +239,8 @@ export default function ContactContent() {
           phone: phone.trim(),
           email: email.trim(),
           message: message.trim(),
+          ...(extraDetails ? { extraDetails } : {}),
+          ...(shownAt.current ? { secondsOnForm: (Date.now() - shownAt.current) / 1000 } : {}),
           locale,
           ...(leadSource ? { source: leadSource } : {}),
           // Only send what was actually answered — the qualifiers are
@@ -332,6 +341,23 @@ export default function ContactContent() {
                   </a>
                 </div>
               )}
+            </div>
+
+            {/* Hidden from people, keyboards, screen readers and autofill; a
+                script that fills every field fills this one too. */}
+            <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+              <label htmlFor="contact-extra-details">Leave this field empty</label>
+              <input
+                id="contact-extra-details"
+                name="extra-details"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                data-1p-ignore
+                data-lpignore="true"
+                value={extraDetails}
+                onChange={(e) => setExtraDetails(e.target.value)}
+              />
             </div>
 
             <div>

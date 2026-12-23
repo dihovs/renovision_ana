@@ -1,11 +1,12 @@
 "use client";
 
 import { useActionState, useEffect, useState, useTransition } from "react";
-import { markOpenedAction, setNotesAction, setStatusAction } from "@/app/(internal)/admin/actions";
+import { markOpenedAction, setNotesAction, setSpamAction, setStatusAction } from "@/app/(internal)/admin/actions";
 import { convertLeadAction } from "@/app/(internal)/admin/clients/actions";
 import type { ConversionState } from "@/lib/crm/conversions";
 import AdminNotice from "./AdminNotice";
 import { LEAD_STATUSES, type LeadStatus, type StoredLead } from "@/lib/leadStore";
+import { fromSpamSource, isSpamSource } from "@/lib/leads/spam";
 import AskClaude from "./AskClaude";
 import ProjectBriefCard from "./ProjectBriefCard";
 import SourceBreakdown from "./SourceBreakdown";
@@ -61,14 +62,17 @@ function timeAgo(iso: string): string {
 }
 
 export default function LeadPipeline({
-  leads,
+  leads: everything,
   photoUrls = {},
 }: {
   leads: StoredLead[];
   /** Signed, short-lived URLs keyed by lead id. */
   photoUrls?: Record<string, string[]>;
 }) {
-  const [filter, setFilter] = useState<LeadStatus | "all">("all");
+  // Held leads live under their own chip and count towards nothing else.
+  const held = everything.filter((l) => isSpamSource(l.source));
+  const leads = everything.filter((l) => !isSpamSource(l.source));
+  const [filter, setFilter] = useState<LeadStatus | "all" | "spam">("all");
   const [openId, setOpenId] = useState<string | null>(null);
 
   const counts = leads.reduce<Record<string, number>>((acc, lead) => {
@@ -77,7 +81,8 @@ export default function LeadPipeline({
   }, {});
 
   const unreadCount = leads.filter((l) => !l.opened_at).length;
-  const visible = filter === "all" ? leads : leads.filter((l) => l.status === filter);
+  const visible =
+    filter === "spam" ? held : filter === "all" ? leads : leads.filter((l) => l.status === filter);
 
   return (
     <div>
@@ -103,11 +108,23 @@ export default function LeadPipeline({
             {STATUS_LABEL[status]} {counts[status] ?? 0}
           </FilterChip>
         ))}
+        {/* Always shown, even at zero: he has to know where to look for a
+            customer the filter got wrong. */}
+        <FilterChip active={filter === "spam"} onClick={() => setFilter("spam")}>
+          Spam {held.length}
+        </FilterChip>
       </div>
+
+      {filter === "spam" && (
+        <p className="mt-3 text-sm text-charcoal/60">
+          Held automatically, with no email or alert to you and no reply to them. The reason is in
+          each lead&apos;s notes. If one is a real customer, open it and tap Not spam.
+        </p>
+      )}
 
       {visible.length === 0 ? (
         <div className="mt-4">
-          <AdminNotice title={filter === "all" ? "No leads yet" : `No ${STATUS_LABEL[filter].toLowerCase()} leads`}>
+          <AdminNotice title={filter === "all" ? "No leads yet" : filter === "spam" ? "No spam held" : `No ${STATUS_LABEL[filter].toLowerCase()} leads`}>
             {filter === "all" ? (
               "New enquiries from the website and phone will show up here automatically."
             ) : (
@@ -235,7 +252,7 @@ function LeadCard({
           <p className="mt-1 text-xs text-charcoal/45">
             {timeAgo(lead.created_at)}
             {lead.estimate_expected ? ` · ${lead.estimate_expected}` : ""}
-            {lead.source && lead.source !== "website" ? ` · ${lead.source}` : ""}
+            {lead.source && fromSpamSource(lead.source) !== "website" ? ` · ${fromSpamSource(lead.source)}` : ""}
           </p>
         </div>
         <svg
@@ -360,6 +377,16 @@ function LeadCard({
                   {STATUS_LABEL[status]}
                 </button>
               ))}
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() =>
+                  startTransition(() => void setSpamAction(lead.id, !isSpamSource(lead.source)))
+                }
+                className="cursor-pointer rounded-full border border-black/15 px-3 py-1.5 text-xs font-bold text-charcoal/70 transition-colors hover:bg-black/5 disabled:cursor-default"
+              >
+                {isSpamSource(lead.source) ? "Not spam" : "Mark as spam"}
+              </button>
             </div>
           </div>
 
