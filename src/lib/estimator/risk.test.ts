@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { calculateEstimate } from "./calculate";
+import { TYPICAL_ROOM_SIZES } from "./data/roomSizes";
 import { MODEL_RISK_FACTORS, assessRisk, customerRiskNote, ownerRiskNote } from "./risk";
 
 describe("assessRisk", () => {
@@ -76,5 +77,14 @@ describe("the notes", () => {
     );
     expect(ownerRiskNote(null)).toBe(null);
     expect(ownerRiskNote({ shiftPercent: "5" })).toBe(null);
+  });
+});
+
+describe("typical room sizes", () => {
+  it("lists an area that matches each size", () => {
+    for (const { size, sqFt } of TYPICAL_ROOM_SIZES) {
+      const [w, l] = size.match(/\d+/g)!.map(Number);
+      expect(w * l).toBe(sqFt);
+    }
   });
 });

@@ -70,7 +70,7 @@ const FACTORS = {
     weight: 10,
     customer: { en: "the exact measurements", fr: "les mesures exactes" },
     owner: "Measurements are a guess",
-    when: "the size is vague or picked from your rough choices ('a normal bathroom', 'medium'), or the customer isn't sure of it; an approximate measurement such as 'about 5 by 8 feet' is fine and is not this",
+    when: "the size is vague, or you worked it out from a photo or the typical room sizes and the customer didn't confirm it; an approximate measurement such as 'about 5 by 8 feet' is fine and is not this",
   },
   no_photos: {
     weight: 5,

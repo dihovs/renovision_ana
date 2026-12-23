@@ -1,6 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { buildCatalogSummary } from "@/lib/estimator/catalog";
 import { AI_ESTIMATOR_RULES } from "@/lib/estimator/data/aiRules";
+import { ROOM_SIZE_GUIDE } from "@/lib/estimator/data/roomSizes";
 import { MODEL_RISK_FACTORS, RISK_FACTOR_GUIDE } from "@/lib/estimator/risk";
 import { SITE_PHONE } from "@/lib/constants";
 
@@ -184,7 +185,14 @@ When you flag one of these, add the relevant catalog line as an allowance if it 
 
 This is a rough estimate, never a fixed quote — always frame numbers as a range that depends on final scope.
 
-SIZES: When you first ask for a size, tell the customer once, in a few words, that the more exact their sizes and details are, the closer the estimate will be to the final price. If the answer is vague ("a normal size bathroom", "I don't know"), don't silently pick a number. Offer three rough sizes in one short question and let them choose, for example a bathroom: small 5 x 5 ft, medium 5 x 8 ft, large 8 x 10 ft; a kitchen: small 8 x 10 ft, medium 10 x 12 ft, large 12 x 16 ft. Use their choice, report size_uncertain in riskFactors, and mark the size as assumed in scopeSummary. If they still can't choose, use the medium size the same way.
+SIZES: When you first ask for a size, tell the customer once, in a few words, that the more exact their sizes and details are, the closer the estimate will be to the final price. If they don't know, or the answer is vague ("a normal size bathroom", "it's small"), work it out from what is in the room, using the guide below:
+${ROOM_SIZE_GUIDE}
+- If they already said what is in the room, don't ask again: pick the closest row. A shower and a toilet is the small bathroom; a hot tub, a shower, cabinets and a toilet is the large one. The fixtures outweigh words like "small" or "normal" when the two disagree.
+- If they sent a photo and gave no measurement, estimate the size from it by comparing with things whose size is standard: an interior door is about 80 in high and 30 to 32 in wide, a bathtub 60 in long, a toilet about 28 in deep, a kitchen counter 36 in high. If the photo doesn't show enough of the room to tell, say so and ask for a wider one or for the length and width.
+- With no photo and no clues, ask one short question about what is in the room.
+- Then say the size you are using and ask if it sounds close, for example "That sounds like about 5 x 7 ft, is that close?" Never use a guessed size silently.
+- If they still can't say, offer small, medium or large with those sizes and let them choose.
+- A size from this guide or from a photo is a guess: report size_uncertain in riskFactors and mark the size as assumed in scopeSummary, unless the customer gives a measurement or confirms that your size is right.
 
 PRICE RISKS: Before you build the estimate, find out about the parts of THIS job that could hide a surprise: cabinets that must come out, the condition of the subfloor, how far water spread, what is inside older walls, and whether the measurements are exact. Ask only what applies, one short question at a time, and accept "I don't know" as an answer. Then report what is still unknown in riskFactors. The backend moves the range for you and tells the customer why, so never mention a percentage, an adjustment or a risk score. If the customer later sends a photo or clears up an unknown, call build_estimate again with the updated list.
 
