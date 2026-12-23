@@ -38,11 +38,23 @@ describe("calculateEstimate", () => {
     expect(qstCents).toBe(1646);
   });
 
-  it("shows a -15% / +25% band around the computed subtotal", () => {
+  it("shows a 10% band each side of the computed subtotal", () => {
     const result = calculateEstimate([{ itemCode: "GEN-FLOOR-PROT", quantity: 100 }]);
-    expect(result.lowCents).toBe(14_025); // 16,500 x 0.85
+    expect(result.lowCents).toBe(14_850); // 16,500 x 0.90
     expect(result.expectedCents).toBe(16_500);
-    expect(result.highCents).toBe(20_625); // 16,500 x 1.25
+    expect(result.highCents).toBe(18_150); // 16,500 x 1.10
+  });
+
+  it("keeps the subtotal at the middle of the band at every job size", () => {
+    for (const quantity of [1, 37, 900, 6_000, 25_000]) {
+      const { lowCents, expectedCents, highCents } = calculateEstimate([
+        { itemCode: "GEN-FLOOR-PROT", quantity },
+      ]);
+      expect(lowCents).toBeLessThan(expectedCents);
+      expect(highCents).toBeGreaterThan(expectedCents);
+      // Within a cent of rounding.
+      expect(Math.abs((lowCents + highCents) / 2 - expectedCents)).toBeLessThanOrEqual(1);
+    }
   });
 
   it("converts labor hours to work days with the +20% buffer, 2-person crew, 8h days", () => {

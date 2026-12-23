@@ -15,13 +15,18 @@ function toCents(dollars: number): number {
 }
 
 /**
- * The preliminary band. Instant estimates from a chat conversation carry real
- * uncertainty (concealed conditions, exact finishes, site access), so we show
- * a range around the computed subtotal rather than a single false-precision
- * number: -15% low, +25% high. The midpoint is the actual calculated subtotal.
+ * The preliminary band, in percent each side of its centre. The centre is the
+ * computed subtotal unless a job's risk moves it (see risk.ts). Owner's call, 2026-12-23: the earlier
+ * -15% / +25% band read as too wide, and it should be equal on both sides.
+ *
+ * The band is presentation, not accuracy: concealed conditions, exact finishes
+ * and site access can still move the final price outside it, so the wording
+ * around the range must keep saying the price is confirmed after a visit.
+ *
+ * This is the only number to change. The chat, the lead emails and the water
+ * damage cost page (examples and FAQ) all follow it.
  */
-const LOW_FACTOR = 0.85;
-const HIGH_FACTOR = 1.25;
+export const RANGE_PERCENT = 10;
 
 /**
  * Duration assumptions, owner-confirmed 2026-07-24 (Artush): typical crew is
@@ -39,8 +44,11 @@ const DELAY_BUFFER = 1.2;
  * codes and quantities; every price, tax and total is computed here — the model
  * never sees a rate or produces a dollar figure. Unknown codes are collected
  * and skipped, not guessed at.
+ *
+ * `shiftPercent` (from risk.ts) moves only the range shown to the customer. The
+ * subtotal, taxes and total stay the calculated price.
  */
-export function calculateEstimate(scope: ScopeLine[]): EstimateResult {
+export function calculateEstimate(scope: ScopeLine[], shiftPercent = 0): EstimateResult {
   const lines: EstimateLine[] = [];
   const unknownItemCodes: string[] = [];
   const exclusionSet = new Set<string>();
@@ -90,6 +98,9 @@ export function calculateEstimate(scope: ScopeLine[]): EstimateResult {
   const qstCents = Math.round(taxableSubtotalCents * QST_RATE);
   const totalCents = subtotalCents + gstCents + qstCents;
 
+  // Whole percents multiplied before dividing, so the cents stay exact.
+  const centre = subtotalCents * (100 + shiftPercent);
+
   const bufferedHours = totalLaborHours * DELAY_BUFFER;
   const estimatedWorkDays =
     bufferedHours > 0 ? Math.max(1, Math.ceil(bufferedHours / (CREW_SIZE * HOURS_PER_DAY))) : 0;
@@ -104,9 +115,9 @@ export function calculateEstimate(scope: ScopeLine[]): EstimateResult {
     totalCents,
     totalLaborHours: Math.round(totalLaborHours * 10) / 10,
     estimatedWorkDays,
-    lowCents: Math.round(subtotalCents * LOW_FACTOR),
+    lowCents: Math.round((centre * (100 - RANGE_PERCENT)) / 10_000),
     expectedCents: subtotalCents,
-    highCents: Math.round(subtotalCents * HIGH_FACTOR),
+    highCents: Math.round((centre * (100 + RANGE_PERCENT)) / 10_000),
     unknownItemCodes,
     exclusions: [...exclusionSet],
   };

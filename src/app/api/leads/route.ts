@@ -3,6 +3,7 @@ import { randomUUID } from "crypto";
 import { Resend } from "resend";
 import { isConfigured as isLeadStoreConfigured, saveLead, uploadLeadPhotos } from "@/lib/leadStore";
 import { sanitizeBrief, type ProjectBrief } from "@/lib/projectBrief";
+import { ownerRiskNote } from "@/lib/estimator/risk";
 import { sanitizeLeadSource } from "@/lib/attribution";
 import { formatReference } from "@/lib/leads/reference";
 import { assessLead, heldNote, toSpamSource } from "@/lib/leads/spam";
@@ -48,6 +49,9 @@ type LeadPayload = {
   estimateLow?: string;
   estimateExpected?: string;
   estimateHigh?: string;
+  /** How the range was moved for the job's unknowns. From the browser, so only
+   *  ownerRiskNote reads it, and it is shown in the owner's email alone. */
+  estimateRisk?: unknown;
   lines?: EstimateLine[];
   subtotal?: string;
   gst?: string;
@@ -169,11 +173,14 @@ function renderLeadEmailHtml(lead: LeadPayload & { receivedAt: string }): string
       lead.estimateLow && lead.estimateHigh
         ? `${escapeHtml(lead.estimateLow)} – ${escapeHtml(lead.estimateHigh)}`
         : escapeHtml(lead.estimateExpected ?? lead.estimateLow ?? lead.estimateHigh ?? "");
+    const riskNote = ownerRiskNote(lead.estimateRisk);
+    const calculated = lead.estimateExpected ? `Calculated price: ${lead.estimateExpected}. ` : "";
     customerView = `
       <h3 style="${SECTION_H}">What the customer saw</h3>
       <div style="background:#eaf1fb;border-radius:8px;padding:12px 14px;">
         <div style="font-size:20px;font-weight:bold;color:#1f4677;">${range}</div>
         <div style="font-size:12px;color:#666;margin-top:2px;">Preliminary range shown in the chat (pre-tax)</div>
+        ${riskNote ? `<div style="font-size:13px;color:#2b2b2b;margin-top:8px;">${escapeHtml(calculated + riskNote)}</div>` : ""}
         ${lead.scopeSummary ? `<div style="font-size:13px;color:#2b2b2b;margin-top:8px;">${escapeHtml(lead.scopeSummary)}</div>` : ""}
       </div>`;
   }
@@ -306,6 +313,12 @@ function renderCustomerConfirmationHtml(lead: LeadPayload, reference: string | n
       ? `${escapeHtml(lead.estimateLow)} – ${escapeHtml(lead.estimateHigh)}`
       : escapeHtml(lead.estimateExpected ?? "");
 
+  // Handyman jobs send one labour figure as both ends, with materials billed on
+  // top, so "your final price should be close to this" is only said of a range.
+  const isRange = Boolean(
+    lead.estimateLow && lead.estimateHigh && lead.estimateLow !== lead.estimateHigh,
+  );
+
   // Only claim cleanup/disposal is included when the estimate actually has
   // those line items — a tiny patch-repair job may not, and this email must
   // stay accurate to what was actually quoted.
@@ -319,8 +332,9 @@ function renderCustomerConfirmationHtml(lead: LeadPayload, reference: string | n
         summaryHeading: "Voici un résumé de ce dont nous avons discuté :",
         needLabel: "Votre besoin",
         estimateLabel: "Estimation préliminaire",
-        estimateNote:
-          "une fourchette approximative seulement — ce n'est pas un prix final; le prix exact dépend d'une visite sur place.",
+        estimateNote: isRange
+          ? "avant taxes; ce n'est pas une soumission finale. Si vous avez tout décrit et que nous ne trouvons aucun problème caché sur place, votre prix final devrait s'en rapprocher. Nous confirmons le prix après une visite, avant le début des travaux."
+          : "une fourchette approximative seulement — ce n'est pas un prix final; le prix exact dépend d'une visite sur place.",
         cleanupNote:
           "Ce prix inclut le nettoyage du chantier et l'élimination des débris à la fin des travaux — vous n'aurez pas à gérer les résidus.",
         durationLabel: "Durée approximative",
@@ -340,8 +354,9 @@ function renderCustomerConfirmationHtml(lead: LeadPayload, reference: string | n
         summaryHeading: "Here's a quick summary of what we discussed:",
         needLabel: "What you need",
         estimateLabel: "Preliminary estimate",
-        estimateNote:
-          "a rough range only — not a final quote; the exact price depends on an in-person look at the work.",
+        estimateNote: isRange
+          ? "before taxes; not a final quote. If you've described everything and we find no hidden problems on site, your final price should be close to this. We confirm the price after a visit, before any work starts."
+          : "a rough range only — not a final quote; the exact price depends on an in-person look at the work.",
         cleanupNote:
           "This price includes site cleanup and debris disposal once the work is done — you won't be left to deal with the mess.",
         durationLabel: "Approximate duration",
