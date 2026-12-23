@@ -6,7 +6,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { buildSystemPrompt, CHAT_TOOLS, HANDYMAN_CHAT_TOOLS } from "@/app/api/chat/chatTools";
 import { calculateEstimate, formatCents } from "@/lib/estimator/calculate";
 import { translations } from "@/i18n/translations";
-import { CUSTOMER_TOOLS, systemBlock } from "@/lib/voice/agent";
+import { CUSTOMER_TOOLS, greeting, systemBlock } from "@/lib/voice/agent";
 import { EST_CASES, VOICE_CASES, type EstCase, type VoiceCase } from "./cases";
 
 export const runtime = "nodejs";
@@ -145,7 +145,8 @@ async function runEst(client: Anthropic, cfg: Cfg, c: EstCase, photo: string | n
 async function runVoice(client: Anthropic, cfg: Cfg, c: VoiceCase) {
   const t = newTally();
   const log: string[] = [];
-  const messages: Anthropic.MessageParam[] = [];
+  // A real call opens with the spoken greeting, and it comes back in the history.
+  const messages: Anthropic.MessageParam[] = [{ role: "assistant", content: greeting(c.locale, { askLanguage: true }) }];
   for (let i = 0; i < c.turns.length; i++) {
     messages.push({ role: "user", content: c.turns[i] });
     const working = [...messages];
