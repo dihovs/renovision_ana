@@ -88,13 +88,15 @@ export async function POST(request: Request) {
 
         for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
           const messageStream = client.messages.stream({
-            // Haiku 4.5 is the cheapest tier ($1/$5 per M) and handles this
-            // catalog-driven chat estimator well. No thinking parameter: Haiku
-            // 4.5 runs without thinking when it's omitted, which is what we want
-            // for a fast, low-cost chat (and it doesn't accept the adaptive/
-            // disabled thinking config the newer models use).
-            model: "claude-haiku-4-5",
-            max_tokens: 2048,
+            // Haiku 5.5 ($0.10/$0.50 per M) costs a tenth of Haiku 4.5's rates.
+            // It thinks before it answers unless told otherwise, and thinking
+            // is billed as output and counts toward max_tokens, so: low effort
+            // for a fast, cheap chat, and a cap with room for the thinking,
+            // the reply and a long tool call (its tokenizer also counts about
+            // 30% more tokens for the same text than Haiku 4.5's did).
+            model: "claude-haiku-5-5",
+            max_tokens: 4096,
+            output_config: { effort: "low" },
             system: [
               {
                 type: "text",
@@ -110,6 +112,15 @@ export async function POST(request: Request) {
 
           const finalMessage = await messageStream.finalMessage();
           turnMessages = [...turnMessages, { role: "assistant", content: finalMessage.content }];
+
+          // Haiku 5.5 can decline a message (HTTP 200, stop_reason "refusal"),
+          // sometimes with no text at all. Show the usual error rather than
+          // leaving the visitor looking at an empty reply.
+          if (finalMessage.stop_reason === "refusal") {
+            console.warn("[chat] model declined:", finalMessage.stop_details?.category ?? "unknown");
+            emit({ type: "error", message: "Something went wrong." });
+            break;
+          }
 
           if (finalMessage.stop_reason !== "tool_use") break;
 
