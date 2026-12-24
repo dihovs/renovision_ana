@@ -61,6 +61,10 @@ const copy: Record<"en" | "fr", ServiceDetailCopy> = {
         label: "See how we handle water damage first",
         href: "/services/water-damage",
       },
+      priceLink: {
+        label: "What does a finished basement cost? See our prices",
+        href: "/estimation/renovation-prices#basement",
+      },
     },
   },
   fr: {
@@ -118,6 +122,10 @@ const copy: Record<"en" | "fr", ServiceDetailCopy> = {
       readMore: {
         label: "Voir comment nous traitons d'abord les dégâts d'eau",
         href: "/services/water-damage",
+      },
+      priceLink: {
+        label: "Combien coûte un sous-sol fini? Voir nos prix",
+        href: "/estimation/renovation-prices#basement",
       },
     },
   },

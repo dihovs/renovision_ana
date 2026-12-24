@@ -78,6 +78,10 @@ const copy: Record<"en" | "fr", ServiceDetailCopy> = {
         label: "See our drywall installation and finishing",
         href: "/services/drywall",
       },
+      priceLink: {
+        label: "What does painting cost? See our prices",
+        href: "/estimation/renovation-prices#paint-bedroom",
+      },
     },
   },
   fr: {
@@ -148,6 +152,10 @@ const copy: Record<"en" | "fr", ServiceDetailCopy> = {
       readMore: {
         label: "Voir notre installation et finition de gypse",
         href: "/services/drywall",
+      },
+      priceLink: {
+        label: "Combien coûte la peinture? Voir nos prix",
+        href: "/estimation/renovation-prices#paint-bedroom",
       },
     },
   },

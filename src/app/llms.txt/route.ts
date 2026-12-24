@@ -33,6 +33,7 @@ const SERVICES = [
 ] as const;
 
 const PAGES = [
+  ["Renovation price ranges", "/estimation/renovation-prices"],
   ["About", "/about"],
   ["Commercial & property managers", "/commercial"],
   ["For condo syndicates", "/syndicats"],

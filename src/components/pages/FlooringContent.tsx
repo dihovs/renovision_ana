@@ -61,6 +61,10 @@ const copy: Record<"en" | "fr", ServiceDetailCopy> = {
         label: "See how we handle water damage first",
         href: "/services/water-damage",
       },
+      priceLink: {
+        label: "What does a new floor cost? See our prices",
+        href: "/estimation/renovation-prices#floating-floor",
+      },
     },
   },
   fr: {
@@ -118,6 +122,10 @@ const copy: Record<"en" | "fr", ServiceDetailCopy> = {
       readMore: {
         label: "Voir comment nous traitons d'abord les dégâts d'eau",
         href: "/services/water-damage",
+      },
+      priceLink: {
+        label: "Combien coûte un nouveau plancher? Voir nos prix",
+        href: "/estimation/renovation-prices#floating-floor",
       },
     },
   },
