@@ -10,7 +10,13 @@ export async function GET(request: Request) {
   const q = new URL(request.url).searchParams;
   const locale = q.get("lang") === "en" ? "en" : "fr";
   demoMail.length = 0;
-  const { scope, scopeSummary } = demoEstimate(locale);
+  const floor = q.get("job") === "floor";
+  const { scope, scopeSummary } = floor
+    ? {
+        scope: [{ itemCode: "FLR-REFINISH", quantity: 200 }, { itemCode: "FLR-LAM-INST", quantity: 100 }],
+        scopeSummary: locale === "fr" ? "Sabler et vernir 200 pi² de bois franc, poser 100 pi² de plancher flottant." : "Sand and refinish 200 sq ft of hardwood, install 100 sq ft of floating floor.",
+      }
+    : demoEstimate(locale);
   const risk = assessRisk(["subfloor_unknown"], false);
   const r = calculateEstimate(scope, risk.shiftPercent);
   await POST(
