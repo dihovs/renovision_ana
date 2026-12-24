@@ -8,6 +8,8 @@
 //   FLR-LAM-INST 4.75→8.60, FLR-LVP-INST 4.55→8.25, FLR-ENG-INST 5.75→10.40,
 //   FLR-HW-NAIL 8.25→14.95. Tune these directly; they are the customer-facing
 //   sell rates per square foot.
+//   FLR-REFINISH 8.95→4.50, owner's call 2026-12-24, after comparing with local
+//   floor sanders (finish included).
 import type { LineItem } from "../types";
 
 export const LINE_ITEMS: LineItem[] = [
@@ -942,7 +944,7 @@ export const LINE_ITEMS: LineItem[] = [
     name: "Sand and refinish hardwood floor",
     nameFr: "Sabler et vernir un plancher de bois franc",
     unit: "sq ft",
-    salesRate: 8.95,
+    salesRate: 4.5,
     laborHoursPerUnit: 0.085,
     laborClass: "LAB-CARPENTER",
     taxable: true,

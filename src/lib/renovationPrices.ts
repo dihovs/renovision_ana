@@ -318,37 +318,6 @@ const JOBS: JobDef[] = [
       { itemCode: "GEN-FINAL-CLEAN", quantity: 1 },
     ],
   },
-  {
-    id: "drywall-room",
-    href: "/services/drywall",
-    fr: {
-      title: "Refaire le gypse d'une chambre",
-      size: "10 × 12 pi, murs et plafond",
-      work: "Retrait du vieux gypse, gypse neuf aux murs et au plafond, joints, apprêt et deux couches de peinture, plinthes retirées puis remplacées, débris.",
-      excluded: "Isolant, électricité, amiante ou moisissure trouvés derrière les murs.",
-    },
-    en: {
-      title: "Replace the drywall in a bedroom",
-      size: "10 × 12 ft, walls and ceiling",
-      work: "Old drywall removed, new drywall on walls and ceiling, taping, primer and two coats of paint, baseboards removed and replaced, debris.",
-      excluded: "Insulation, electrical work, asbestos or mould found behind the walls.",
-    },
-    materials: ["drywall", "paint", "trim"],
-    scope: [
-      { itemCode: "GEN-MOBILIZE", quantity: 1 },
-      { itemCode: "GEN-SITE-PREP-SM", quantity: 1 },
-      { itemCode: "DEM-BASE", quantity: 44 },
-      { itemCode: "DEM-DRYWALL", quantity: 315 },
-      { itemCode: "DEM-CEILING", quantity: 120 },
-      { itemCode: "DW-INST-12", quantity: 435 },
-      { itemCode: "DW-TAPE-L4", quantity: 435 },
-      { itemCode: "PNT-PRIME-NEW", quantity: 435 },
-      { itemCode: "PNT-WALL-2", quantity: 315 },
-      { itemCode: "PNT-CEIL-2", quantity: 120 },
-      { itemCode: "TRIM-BASE-INST", quantity: 44 },
-      { itemCode: "GEN-DUMP-SM", quantity: 1 },
-    ],
-  },
 ];
 
 export type JobMaterials = Record<MaterialStatus, string[]>;
