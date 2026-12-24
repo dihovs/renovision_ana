@@ -3,6 +3,7 @@ import { calculateEstimate, formatCents, formatCentsPrecise } from "@/lib/estima
 import { assessRisk, customerRiskNote } from "@/lib/estimator/risk";
 import { createBreakdownToken } from "@/lib/estimator/breakdownToken";
 import { demoEstimate } from "@/lib/demoEstimate";
+import { matchJobPhoto } from "@/lib/jobPhotos";
 
 export async function POST(request: Request) {
   process.env.RATE_LIMIT_SECRET ??= "demo";
@@ -39,6 +40,7 @@ export async function POST(request: Request) {
       estimatedWorkDays: result.estimatedWorkDays,
       exclusions: result.exclusions,
       breakdownToken: createBreakdownToken({ scope, risk, scopeSummary }),
+      jobPhotoId: matchJobPhoto(result.lines, scopeSummary),
     });
   } else {
     events.push({ type: "text", text: fr ? "(Démo, réponse fixe) Bonne question!" : "(Demo, fixed answer) Good question!" });
