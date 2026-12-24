@@ -30,7 +30,7 @@ export const estimatorFaqEn: EstimatorFaqItem[] = [
   },
   {
     q: "Is it really free, and do I have to give my contact information?",
-    a: "The estimate itself is free and needs no credit card. You can explore pricing without leaving anything behind. To get the full breakdown by email or a callback from Artush, we'll ask for a name and a way to reach you — never before.",
+    a: "The estimate itself is free and needs no credit card. You can explore pricing without leaving anything behind. To get the full breakdown by email, an email address is enough. For a visit or a callback from Artush, we'll ask for a name and a way to reach you — never before.",
   },
   {
     q: "How long does it take?",
@@ -61,7 +61,7 @@ export const estimatorFaqFr: EstimatorFaqItem[] = [
   },
   {
     q: "Est-ce vraiment gratuit et dois-je laisser mes coordonnées?",
-    a: "L'estimation elle-même est gratuite et ne demande aucune carte de crédit. Vous pouvez explorer les prix sans rien laisser. Pour recevoir le détail complet par courriel ou être rappelé par Artush, on vous demande un nom et un moyen de vous joindre — jamais avant.",
+    a: "L'estimation elle-même est gratuite et ne demande aucune carte de crédit. Vous pouvez explorer les prix sans rien laisser. Pour recevoir le détail complet par courriel, une adresse courriel suffit. Pour une visite ou un rappel d'Artush, on vous demande un nom et un moyen de vous joindre — jamais avant.",
   },
   {
     q: "Combien de temps ça prend?",
