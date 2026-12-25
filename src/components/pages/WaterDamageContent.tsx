@@ -102,6 +102,10 @@ const copy: Record<"en" | "fr", ServiceDetailCopy> = {
         label: "What will the repair cost? See our prices",
         href: "/estimation/water-damage",
       },
+      kitLink: {
+        label: "In a condo? Get the free kit, with letters for the syndicate and your insurer",
+        href: "/trousse-degat-eau",
+      },
     },
   },
   fr: {
@@ -199,6 +203,10 @@ const copy: Record<"en" | "fr", ServiceDetailCopy> = {
       priceLink: {
         label: "Combien coûtera la réparation? Voir nos prix",
         href: "/estimation/water-damage",
+      },
+      kitLink: {
+        label: "En condo? Recevez la trousse gratuite, avec les lettres pour le syndicat et l'assureur",
+        href: "/trousse-degat-eau",
       },
     },
   },

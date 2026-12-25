@@ -18,7 +18,7 @@ import { SITE_EMAIL, SITE_NAME, SITE_PHONE, SITE_PHONE_TEL } from "@/lib/constan
  * practice and names the regulator.
  */
 
-const LAST_UPDATED = "2026-08-01";
+const LAST_UPDATED = "2026-12-24";
 
 type Section = { heading: string; body: string[]; bullets?: string[] };
 
@@ -50,6 +50,7 @@ const copy: Record<"en" | "fr", PrivacyCopy> = {
           "Contact form: your name, phone number, email address and the message you write.",
           "Instant estimate chat: the description of your project, plus your name, phone number and email address if you choose to leave them. Providing a civic address is optional and is used to refine the estimate.",
           "Photos: only if you choose to attach them. They help us judge scope and improve the accuracy of an estimate.",
+          "Condo water damage kit: your email address, your situation if you choose to say, and your phone number only if you ask for a call. What you type in the kit itself (letters, checklist, log) stays in your browser and is never sent to us.",
           "Postal code: if you request a handyman estimate, your postal code is used to calculate travel distance.",
           "Phone calls: when our virtual assistant answers the line, the call is transcribed — see the phone calls section below for exactly how that works.",
           "Marketing consent: whether you agreed to receive follow-up messages, along with the date, the wording you were shown and the language you were using.",
@@ -168,6 +169,7 @@ const copy: Record<"en" | "fr", PrivacyCopy> = {
           "Formulaire de contact : votre nom, votre numéro de téléphone, votre adresse courriel et le message que vous écrivez.",
           "Clavardage d'estimation : la description de votre projet, ainsi que vos nom, téléphone et courriel si vous choisissez de les laisser. Fournir une adresse civique est facultatif et sert à préciser l'estimation.",
           "Photos : seulement si vous choisissez d'en joindre. Elles nous aident à juger de l'ampleur des travaux et à améliorer la précision d'une estimation.",
+          "Trousse dégât d'eau en condo : votre adresse courriel, votre situation si vous choisissez de l'indiquer, et votre téléphone seulement si vous demandez un appel. Ce que vous écrivez dans la trousse elle-même (lettres, liste, journal) reste dans votre navigateur et ne nous est jamais transmis.",
           "Code postal : si vous demandez une estimation de bricolage, votre code postal sert à calculer la distance de déplacement.",
           "Appels téléphoniques : lorsque notre assistante virtuelle répond à la ligne, l'appel est transcrit — voir la section sur les appels téléphoniques ci-dessous pour le détail.",
           "Consentement marketing : si vous avez accepté de recevoir des suivis, avec la date, le texte qui vous a été présenté et la langue que vous utilisiez.",

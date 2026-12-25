@@ -401,6 +401,7 @@ export default function Header() {
         would track the header's translate instead of staying pinned to the
         viewport. */}
     <div
+      data-floating-lang
       aria-hidden={!hidden}
       // Same clash as the drawer: opacity-0 still leaves the toggle's link
       // focusable inside an aria-hidden subtree.

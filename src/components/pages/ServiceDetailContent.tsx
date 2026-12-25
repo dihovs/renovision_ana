@@ -58,6 +58,8 @@ export type ServiceLocalContext = {
    * "how much does it cost" searches only if the service pages point at them.
    */
   priceLink?: { label: string; href: string };
+  /** The free condo kit, from the pages someone with a leak lands on. */
+  kitLink?: { label: string; href: string };
 };
 
 /** Appended to each service's eyebrow inside the H1: every service is offered in both cities. */
@@ -328,6 +330,20 @@ export default function ServiceDetailContent({
                 className="group mt-4 flex items-center gap-1.5 text-base text-brand-green transition-colors hover:text-brand-green-soft focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-green"
               >
                 {copy.localContext.priceLink.label}
+                <span
+                  aria-hidden
+                  className="text-lg leading-none transition-transform duration-200 motion-safe:group-hover:translate-x-1"
+                >
+                  &rsaquo;
+                </span>
+              </Link>
+            )}
+            {copy.localContext.kitLink && (
+              <Link
+                href={copy.localContext.kitLink.href}
+                className="group mt-4 flex items-center gap-1.5 text-base text-brand-green transition-colors hover:text-brand-green-soft focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-green"
+              >
+                {copy.localContext.kitLink.label}
                 <span
                   aria-hidden
                   className="text-lg leading-none transition-transform duration-200 motion-safe:group-hover:translate-x-1"

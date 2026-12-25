@@ -173,3 +173,25 @@ export async function allowUnlock(request: Request): Promise<boolean> {
     return true;
   }
 }
+
+/**
+ * May the condo kit be emailed? The form is public and mails whatever address
+ * is typed, so without a cap it could be used to flood a stranger's inbox.
+ * Five kits a day per visitor, two a day per address. The address is only ever
+ * kept as an HMAC, like the visitor's IP. Over the limit the kit still opens on
+ * screen; only the email is skipped. Fails open, like everything else here.
+ */
+export async function allowKitEmail(request: Request, email: string): Promise<boolean> {
+  try {
+    const visitorWait = await hit(`kit:${visitorId(request)}`, 5);
+    if (visitorWait && visitorWait > 0) return false;
+    const recipient = createHmac("sha256", secret())
+      .update(`kit|${email.toLowerCase()}`)
+      .digest("hex")
+      .slice(0, 32);
+    const recipientWait = await hit(`kitto:${recipient}`, 2);
+    return !(recipientWait && recipientWait > 0);
+  } catch {
+    return true;
+  }
+}

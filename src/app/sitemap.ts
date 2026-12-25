@@ -22,6 +22,7 @@ const routes = [
   "/services/repairs",
   "/commercial",
   "/syndicats",
+  "/trousse-degat-eau",
   "/assureurs",
   "/gestionnaires",
   "/about",

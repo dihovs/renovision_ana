@@ -27,6 +27,8 @@ export async function isEmailReused(email: string, name: string): Promise<boolea
       .gte("created_at", since)
       // The estimator's email step stores a stand-in name, not one they gave.
       .neq("source", "estimator-email-step")
+      // Nor does the condo kit form ask for one (/api/kit).
+      .not("source", "like", "condo-kit%")
       .limit(20);
     if (error) {
       console.warn("[lead-spam] history check failed; ignoring it:", error.message);

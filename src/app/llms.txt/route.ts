@@ -36,6 +36,7 @@ const PAGES = [
   ["About", "/about"],
   ["Commercial & property managers", "/commercial"],
   ["For condo syndicates", "/syndicats"],
+  ["Free condo water damage kit (steps, photo list, letters)", "/trousse-degat-eau"],
   ["Case studies", "/case-studies"],
   ["Safety & certifications", "/safety"],
   ["Gallery", "/gallery"],

@@ -206,3 +206,17 @@
   }
 }
 
+
+/* The condo kit prints as a document: no menu, footer or chat button. Scoped
+   to the kit page by its own data attribute. */
+@media print {
+  body:has([data-kit]) > :not(main) {
+    display: none !important;
+  }
+}
+
+/* On the kit page the floating language toggle would cover the kit's own
+   sticky menu. The one in the header is still there at the top. */
+body:has([data-kit]) [data-floating-lang] {
+  display: none;
+}

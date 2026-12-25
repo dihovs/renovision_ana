@@ -129,6 +129,10 @@ const copy: Record<
         label: "What actually moves an insurance claim",
         href: "/blog/insurance-claim-water-damage-quebec",
       },
+      {
+        label: "A free water damage kit to share with your co-owners",
+        href: "/trousse-degat-eau",
+      },
     ],
     ctaTitle: "A quote your board can table",
     ctaDesc:
@@ -192,6 +196,10 @@ const copy: Record<
       {
         label: "Ce qui fait vraiment avancer une réclamation",
         href: "/blog/insurance-claim-water-damage-quebec",
+      },
+      {
+        label: "Une trousse dégât d'eau gratuite à partager avec vos copropriétaires",
+        href: "/trousse-degat-eau",
       },
     ],
     ctaTitle: "Une soumission pour votre conseil",
